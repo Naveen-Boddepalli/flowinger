@@ -10,6 +10,12 @@ The design notes behind each release — what was measured, what was tried and d
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-11-28
+
+**Culling asks a grid what is near the view**, so a long pan across a large graph with `onlyRenderVisibleElements` on
+no longer drops a frame each time it leaves the region worked out last (0.19 ms at 100,000 nodes, was 24). The
+benchmarks now include 50,000 nodes culled. Nothing breaks.
+
 ### Changed
 
 - **Culling asks a grid what is near the view.** With `onlyRenderVisibleElements` on, a pan that leaves the region
@@ -857,7 +863,8 @@ First release.
   features, about 23 kB with all of them.
 - Server rendering and hydration on React 18 and 19.
 
-[Unreleased]: https://github.com/Naveen-Boddepalli/flowinger/compare/v2.1.0...HEAD
+[Unreleased]: https://github.com/Naveen-Boddepalli/flowinger/compare/v2.2.0...HEAD
+[2.2.0]: https://github.com/Naveen-Boddepalli/flowinger/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/Naveen-Boddepalli/flowinger/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/Naveen-Boddepalli/flowinger/compare/v1.2.1...v2.0.0
 [2.0.0-rc.5]: https://github.com/Naveen-Boddepalli/flowinger/compare/v2.0.0-rc.4...v2.0.0-rc.5

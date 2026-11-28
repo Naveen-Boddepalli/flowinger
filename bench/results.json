@@ -7,7 +7,7 @@
     "platform": "darwin 27.0.0",
     "chrome": "156.0.8078.4",
     "node": "v24.16.0",
-    "flowinger": "2.1.0 @ cf7ee33",
+    "flowinger": "2.1.0 @ 2138abc",
     "reactflow": "13.0.2",
     "runs": 5
   },

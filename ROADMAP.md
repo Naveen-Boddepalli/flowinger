@@ -62,6 +62,8 @@ it.** A library nobody can find the answer to a question about is not helped by 
   [Upgrading to 2.0](docs/upgrading.md#upgrading-to-20).
 - `2.1.0` (2026-11-22): dragging a node without culling costs what moved — the one row React Flow 13 led, now
   Flowinger's at every size (at 10,000 nodes 44 ms a move against 47; it was 68 against 49).
+- `2.2.0` (2026-11-28): culling asks a grid what is near the view — the pass a pan runs when it leaves the region
+  takes 0.19 ms at 100,000 nodes, not 24 — and the benchmarks include 50,000 nodes culled.
 
 ## Now — be easy to try and to trust
 
@@ -88,7 +90,7 @@ compiles and does nothing apart; there are none), and it keeps every name of 12'
    It keeps them now, and the drag costs 44 ms against React Flow's 47 at 10,000 nodes, 16 against 18 at 5,000
    ([benchmarks](docs/benchmarks.md)). Both are still heavy at those sizes without culling: what is left of the 44
    is React's work for the nodes, which a canvas that draws everything does.
-2. **A spatial index for culling** — done on `main`, for 2.2. With `onlyRenderVisibleElements` on, flowinger leads
+2. **A spatial index for culling** — done in 2.2.0. With `onlyRenderVisibleElements` on, flowinger leads
    every row: at 10,000 nodes a mount is 53 ms against 511, a pan 2.6 ms a frame against 4.7, a zoom 1.6 against 4.8;
    at 50,000, 104 ms against 2.6 s and a drag 5.1 ms a move against 27. A pass that runs when the view leaves the
    region asked every node and edge (24 ms at 100,000 nodes); it now asks a grid of cells (0.19 ms).

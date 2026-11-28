@@ -3,7 +3,7 @@
 Flowinger and React Flow (`@xyflow/react`) drawing the same graph, in the same page, in a real browser — what
 it costs to put 1,000, 5,000 and 10,000 nodes on the screen, to pan and zoom over them, and to drag one.
 
-**In short** (Flowinger 2.1 with the culling grid, the table's `cf7ee33`, against React Flow 13.0.2). Without culling
+**In short** (Flowinger 2.2, the table's `2138abc`, against React Flow 13.0.2). Without culling
 Flowinger mounts 1.5–1.9× as fast, pans and zooms level at 1,000 and 5,000 nodes and for 1.3–1.5× less at 10,000,
 drags a node for as much or a little less (up to 1.25×), and holds about 30% less memory. With
 `onlyRenderVisibleElements` on, Flowinger mounts 2–25× as fast, pans for 1.3–4.2× less, zooms for 2.4–4.9× less and
@@ -19,7 +19,7 @@ from.
 
 <!-- bench:table -->
 
-Measured 2026-11-25 on Apple M4 (10 cores, 17 GB), darwin 27.0.0, Chrome 156.0.8078.4, Node v24.16.0. Flowinger 2.1.0 @ cf7ee33; React Flow (`@xyflow/react`) 13.0.2. Median of 5 runs each.
+Measured 2026-11-25 on Apple M4 (10 cores, 17 GB), darwin 27.0.0, Chrome 156.0.8078.4, Node v24.16.0. Flowinger 2.1.0 @ 2138abc; React Flow (`@xyflow/react`) 13.0.2. Median of 5 runs each.
 
 | Library | Nodes | Culling | Mount (ms) | Nodes in DOM | DOM elements | Pan (ms/frame) | Zoom (ms/frame) | Drag (ms/move) | JS heap (MB) |
 |---|---|---|---|---|---|---|---|---|---|
