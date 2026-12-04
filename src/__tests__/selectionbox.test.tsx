@@ -263,7 +263,7 @@ describe('panOnScroll', () => {
   it('zooms as before when it is off', () => {
     const { container } = render(<FlowingerCanvas nodes={row()} />);
     wheel(container, { deltaY: -100 });
-    expect(viewportOf(container)).not.toBe('translate(0px, 0px) scale(1)');
+    expect(viewportOf(container)).not.toBe('translate(0px) scale(1)');
     expect(viewportOf(container)).not.toMatch(/translate\(0px, -/); // zoomed, not panned
   });
 });

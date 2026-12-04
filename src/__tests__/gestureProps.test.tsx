@@ -469,7 +469,7 @@ describe('selectionKeyCode', () => {
     expect(selected(container)).toEqual(['b']);
     expect(viewportOf(container)).toBe('translate(0px) scale(1)'); // a box does not pan
     sweep(container, { shiftKey: true });
-    expect(viewportOf(container)).not.toBe('translate(0px, 0px) scale(1)'); // Shift is just a pan now
+    expect(viewportOf(container)).not.toBe('translate(0px) scale(1)'); // Shift is just a pan now
   });
 
   it('null: no key draws a box (selectionOnDrag still does)', () => {
