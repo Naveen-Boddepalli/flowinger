@@ -60,7 +60,7 @@ describe('zoomOnDoubleClick', () => {
     act(() => {
       vi.advanceTimersByTime(500);
     });
-    expect(viewportOf(container)).toBe('translate(0px, 0px) scale(1)');
+    expect(viewportOf(container)).toBe('translate(0px) scale(1)');
   });
 
   it('is on by default, and off when asked', () => {
@@ -70,7 +70,7 @@ describe('zoomOnDoubleClick', () => {
     act(() => {
       vi.advanceTimersByTime(500);
     });
-    expect(viewportOf(container)).toBe('translate(0px, 0px) scale(1)');
+    expect(viewportOf(container)).toBe('translate(0px) scale(1)');
   });
 
   it('leaves a double click on a node to the node', () => {
@@ -80,7 +80,7 @@ describe('zoomOnDoubleClick', () => {
     act(() => {
       vi.advanceTimersByTime(500);
     });
-    expect(viewportOf(container)).toBe('translate(0px, 0px) scale(1)');
+    expect(viewportOf(container)).toBe('translate(0px) scale(1)');
   });
 
   it('stops at maxZoom', () => {
@@ -90,7 +90,7 @@ describe('zoomOnDoubleClick', () => {
     act(() => {
       vi.advanceTimersByTime(500);
     });
-    expect(viewportOf(container)).toBe('translate(0px, 0px) scale(1.5)');
+    expect(viewportOf(container)).toBe('translate(0px) scale(1.5)');
   });
 });
 

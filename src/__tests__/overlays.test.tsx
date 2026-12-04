@@ -229,8 +229,8 @@ describe('NodeToolbar', () => {
     fireEvent.pointerDown(button, pointer({ clientX: 0, clientY: 0 }));
     fireEvent.pointerMove(button, pointer({ clientX: 90, clientY: 90 }));
     fireEvent.pointerUp(button, pointer({ clientX: 90, clientY: 90 }));
-    expect(at(container, 'a')).toBe('translate(0px, 0px)');
-    expect(must<HTMLElement>(container, '.flowinger-viewport').style.transform).toBe('translate(0px, 0px) scale(1)');
+    expect(at(container, 'a')).toBe('translate(0px)');
+    expect(must<HTMLElement>(container, '.flowinger-viewport').style.transform).toBe('translate(0px) scale(1)');
   });
 });
 
@@ -442,7 +442,7 @@ describe('NodeResizer', () => {
     fireEvent.click(el);
     expect(at(container, 'a')).toBe('translate(50px, 50px)'); // widened, not moved
     expect(node(container, 'a').style.width).toBe('140px');
-    expect(must<HTMLElement>(container, '.flowinger-viewport').style.transform).toBe('translate(0px, 0px) scale(1)');
+    expect(must<HTMLElement>(container, '.flowinger-viewport').style.transform).toBe('translate(0px) scale(1)');
     expect(onNodeClick).not.toHaveBeenCalled();
     expect(node(container, 'a').classList.contains('selected')).toBe(false);
   });
@@ -453,7 +453,7 @@ describe('NodeResizer', () => {
     const pane = container.firstElementChild as Element;
     fireEvent.pointerDown(pane, { pointerId: 2, button: 0, clientX: 100, clientY: 100 });
     fireEvent.pointerMove(pane, { pointerId: 2, button: 0, clientX: 160, clientY: 100 });
-    expect(must<HTMLElement>(container, '.flowinger-viewport').style.transform).toBe('translate(60px, 0px) scale(1)');
+    expect(must<HTMLElement>(container, '.flowinger-viewport').style.transform).toBe('translate(60px) scale(1)');
   });
 
   it('has nothing to write the size to on nodes that are only passed in — and so does nothing', () => {

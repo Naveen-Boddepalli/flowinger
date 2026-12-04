@@ -57,9 +57,9 @@ function must<T extends Element>(root: ParentNode, selector: string): T {
 function viewportOf(container: ParentNode) {
   const t = must<HTMLElement>(container, '.flowinger-viewport').style.transform;
   const num = '(-?[\\d.]+(?:e[-+]?\\d+)?)'; // float noise can print as 5.7e-14, which is valid CSS
-  const m = new RegExp(`translate\\(${num}px, ${num}px\\) scale\\(${num}\\)`).exec(t);
+  const m = new RegExp(`translate\\(${num}px(?:, ${num}px)?\\) scale\\(${num}\\)`).exec(t);
   if (!m) throw new Error(`unparseable transform: ${t}`);
-  return { x: Number(m[1]), y: Number(m[2]), zoom: Number(m[3]) };
+  return { x: Number(m[1]), y: Number(m[2] ?? 0), zoom: Number(m[3]) };
 }
 
 const sized = (el: Element, width: number, height: number) => {
@@ -179,7 +179,7 @@ describe('Flowinger Engine', () => {
     it('starts at the identity transform, which marks a viewport that has never moved', () => {
       const { container } = render(<FlowingerCanvas nodes={nodes} nodeTypes={testNodeTypes} />);
       expect(must<HTMLElement>(container, '.flowinger-viewport').style.transform).toBe(
-        'translate(0px, 0px) scale(1)',
+        'translate(0px) scale(1)',
       );
     });
 
@@ -510,7 +510,7 @@ describe('Flowinger Engine', () => {
       fireEvent.pointerDown(one, pointer({ clientX: 5, clientY: 5 }));
       fireEvent.pointerUp(one, pointer({ clientX: 5, clientY: 5 }));
       fireEvent.click(screen.getByText('press node-1'));
-      expect(one.style.transform).toBe('translate(0px, 0px)');
+      expect(one.style.transform).toBe('translate(0px)');
       expect(onPress).toHaveBeenCalledTimes(1);
     });
 
@@ -525,7 +525,7 @@ describe('Flowinger Engine', () => {
       const pinned = must<HTMLElement>(container, '[data-id="pinned"]');
       fireEvent.pointerDown(pinned, pointer({ clientX: 0, clientY: 0 }));
       fireEvent.pointerMove(pinned, pointer({ clientX: 50, clientY: 50 }));
-      expect(pinned.style.transform).toBe('translate(0px, 0px)');
+      expect(pinned.style.transform).toBe('translate(0px)');
 
       // …and where nodesDraggable is off, a node can still opt in.
       const optIn = render(<FlowingerCanvas nodes={mixed} nodeTypes={testNodeTypes} />);
@@ -1836,7 +1836,7 @@ describe('Flowinger connecting', () => {
     // node and the canvas — which is where a drag or a pan would pick them up.
     fireEvent.pointerMove(h, pointer({ clientX: 300, clientY: 300 }));
     expect(line(container)).not.toBeNull(); // the connection is following…
-    expect(must<HTMLElement>(container, '[data-id="a"]').style.transform).toBe('translate(0px, 0px)');
+    expect(must<HTMLElement>(container, '[data-id="a"]').style.transform).toBe('translate(0px)');
     expect(viewportOf(container)).toEqual({ x: 0, y: 0, zoom: 1 });
   });
 

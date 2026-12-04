@@ -9,6 +9,7 @@ import {
   type Node,
   type Viewport,
 } from '../index.ts';
+import { styled } from './styled.ts';
 
 function must<T extends Element>(root: ParentNode, selector: string): T {
   const el = root.querySelector<T>(selector);
@@ -51,7 +52,7 @@ describe('a controlled `viewport`', () => {
     );
     fireEvent.wheel(must(container, '.flowinger'), { deltaY: -100, clientX: 200, clientY: 100 });
 
-    expect(shown(container)).toBe('translate(0px, 0px) scale(1)'); // not moved by itself
+    expect(shown(container)).toBe('translate(0px) scale(1)'); // not moved by itself
     expect(onViewportChange).toHaveBeenCalledTimes(1);
     const asked = onViewportChange.mock.calls[0]![0] as Viewport;
     expect(asked.zoom).toBeCloseTo(2 ** 0.2);
@@ -60,7 +61,7 @@ describe('a controlled `viewport`', () => {
     expect((100 - asked.y) / asked.zoom).toBeCloseTo(100);
 
     rerender(<FlowingerCanvas nodes={nodes} viewport={asked} onViewportChange={onViewportChange} />);
-    expect(shown(container)).toBe(`translate(${String(asked.x)}px, ${String(asked.y)}px) scale(${String(asked.zoom)})`);
+    expect(shown(container)).toBe(styled(`translate(${String(asked.x)}px, ${String(asked.y)}px) scale(${String(asked.zoom)})`));
     expect(onViewportChange).toHaveBeenCalledTimes(1); // applying it was not another request
   });
 
@@ -107,7 +108,7 @@ describe('a controlled `viewport`', () => {
     // Both are asked of the view as it is held. Had the first been remembered, the second would be 2**0.4.
     expect(onViewportChange).toHaveBeenCalledTimes(2);
     expect((onViewportChange.mock.calls[1]![0] as Viewport).zoom).toBeCloseTo(2 ** 0.2);
-    expect(shown(container)).toBe('translate(0px, 0px) scale(1)');
+    expect(shown(container)).toBe('translate(0px) scale(1)');
   });
 
   it('works as a state: pan, zoom and the zoom buttons all land, with the owner applying what is asked', () => {
@@ -135,7 +136,7 @@ describe('a controlled `viewport`', () => {
 
     fireEvent.wheel(pane, { deltaY: -100, clientX: 60, clientY: 20 });
     expect(flow?.getViewport().zoom).toBeCloseTo(2 ** 0.2);
-    expect(shown(container)).toContain('scale(1.1486');
+    expect(shown(container)).toContain('scale(1.1487');
 
     // A second tick builds on the view the first one made — the owner's, not the one before it.
     fireEvent.wheel(pane, { deltaY: -100, clientX: 60, clientY: 20 });
@@ -185,7 +186,7 @@ describe('`onViewportChange` without a `viewport`', () => {
     expect(onViewportChange).toHaveBeenCalledTimes(1);
     const reported = onViewportChange.mock.calls[0]![0] as Viewport;
     expect(shown(container)).toBe(
-      `translate(${String(reported.x)}px, ${String(reported.y)}px) scale(${String(reported.zoom)})`,
+      styled(`translate(${String(reported.x)}px, ${String(reported.y)}px) scale(${String(reported.zoom)})`),
     );
   });
 
@@ -247,7 +248,7 @@ describe('a controlled view and animation', () => {
 
     // Many frames, not one: applying a frame must not cancel the animation that asked for it.
     expect(asks.length).toBeGreaterThan(3);
-    expect(shown(container)).toBe('translate(100px, 0px) scale(1)');
+    expect(shown(container)).toBe('translate(100px) scale(1)');
     vi.useRealTimers();
   });
 

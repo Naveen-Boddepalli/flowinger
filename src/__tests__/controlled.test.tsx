@@ -65,7 +65,7 @@ describe('controlled flow: dragging', () => {
     expect(onNodesChange).toHaveBeenLastCalledWith([
       { type: 'position', id: 'a', position: { x: 30, y: 20 }, dragging: true },
     ]);
-    expect(at(container, 'a')).toBe('translate(0px, 0px)'); // the caller has not applied it
+    expect(at(container, 'a')).toBe('translate(0px)'); // the caller has not applied it
     fireEvent.pointerUp(node, pointer({ clientX: 30, clientY: 20 }));
     expect(onNodesChange).toHaveBeenLastCalledWith([{ type: 'position', id: 'a', dragging: false }]);
   });
@@ -120,7 +120,7 @@ describe('dragging a selection', () => {
     drag(container, 'a', 30, 20);
     expect(at(container, 'a')).toBe('translate(30px, 20px)');
     expect(at(container, 'b')).toBe('translate(230px, 20px)');
-    expect(at(container, 'c')).toBe('translate(400px, 0px)');
+    expect(at(container, 'c')).toBe('translate(400px)');
     const [, lead, dragged] = onNodeDrag.mock.calls.at(-1) as [unknown, Node, Node[]];
     expect(lead.id).toBe('a');
     expect(dragged.map((n) => [n.id, n.position.x])).toEqual([
@@ -144,7 +144,7 @@ describe('dragging a selection', () => {
       { type: 'position', id: 'b', position: { x: 210, y: 5 }, dragging: true },
     ]);
     expect(at(container, 'a')).toBe('translate(10px, 5px)');
-    expect(at(container, 'c')).toBe('translate(400px, 0px)');
+    expect(at(container, 'c')).toBe('translate(400px)');
   });
 
   it('drags a node that is not selected alone, and selects just it', () => {
@@ -152,8 +152,8 @@ describe('dragging a selection', () => {
     selectAB(container);
     drag(container, 'c', 10, 10);
     expect(at(container, 'c')).toBe('translate(410px, 10px)');
-    expect(at(container, 'a')).toBe('translate(0px, 0px)');
-    expect(at(container, 'b')).toBe('translate(200px, 0px)');
+    expect(at(container, 'a')).toBe('translate(0px)');
+    expect(at(container, 'b')).toBe('translate(200px)');
     expect(selectedIds(container)).toEqual(['c']);
   });
 
@@ -172,7 +172,7 @@ describe('dragging a selection', () => {
     selectAB(container);
     drag(container, 'a', 10, 10);
     expect(at(container, 'a')).toBe('translate(10px, 10px)');
-    expect(at(container, 'b')).toBe('translate(200px, 0px)');
+    expect(at(container, 'b')).toBe('translate(200px)');
   });
 
   it('does not let the click that ends a drag collapse the selection — or count as a click', () => {
@@ -210,7 +210,7 @@ describe('dragging a selection', () => {
     const pane = container.firstElementChild as Element;
     fireEvent.pointerMove(pane, pointer({ clientX: 200, clientY: 200 }));
     expect(must<HTMLElement>(container, '.flowinger-viewport').style.transform).toBe(
-      'translate(0px, 0px) scale(1)',
+      'translate(0px) scale(1)',
     );
   });
 });
@@ -312,7 +312,7 @@ describe('capturing the pointer for a drag', () => {
     fireEvent.pointerDown(el(container, 'a'), pointer({ clientX: 0, clientY: 0 }));
     fireEvent.pointerUp(el(container, 'a'), pointer({ clientX: 1, clientY: 1 }));
     expect(onNodeDragStart).not.toHaveBeenCalled();
-    expect(at(container, 'a')).toBe('translate(0px, 0px)');
+    expect(at(container, 'a')).toBe('translate(0px)');
   });
 
   it('a cancelled press is not a drag, however far the pointer had gone', () => {
@@ -326,7 +326,7 @@ describe('capturing the pointer for a drag', () => {
     fireEvent.pointerMove(pane, pointer({ clientX: 60, clientY: 40 }));
     fireEvent.pointerCancel(el(container, 'a'), pointer({ clientX: 60, clientY: 40 }));
     expect(onNodeDragStart).not.toHaveBeenCalled();
-    expect(at(container, 'a')).toBe('translate(0px, 0px)');
+    expect(at(container, 'a')).toBe('translate(0px)');
   });
 
   it('asks once per press, and not for a press that ended before it became a drag', () => {
@@ -397,7 +397,7 @@ describe('dragHandle', () => {
       fireEvent.pointerUp(target, pointer({ clientX: 30, clientY: 20 }));
     };
     press(getByTestId('body'));
-    expect(at(container, 'a')).toBe('translate(0px, 0px)');
+    expect(at(container, 'a')).toBe('translate(0px)');
     press(getByTestId('grip'));
     expect(at(container, 'a')).toBe('translate(30px, 20px)');
   });

@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { selectionFeature } from '../features/selection.ts';
 import { createFlowingerStore, viewportTransform } from '../store.ts';
 import type { Node } from '../types.ts';
+import { styled } from './styled.ts';
 
 /** A store attached to detached elements, the container sized as given. */
 function mounted(width = 800, height = 600) {
@@ -110,7 +111,7 @@ describe('flowinger store — animated moves', () => {
     const mid = store.getViewport().x;
     expect(mid).toBeGreaterThan(0);
     expect(mid).toBeLessThan(100);
-    expect(viewport.style.transform).toBe(viewportTransform(store.getViewport()));
+    expect(viewport.style.transform).toBe(styled(viewportTransform(store.getViewport())));
 
     vi.advanceTimersByTime(200);
     expect(store.getViewport()).toEqual({ x: 100, y: 0, zoom: 1 });

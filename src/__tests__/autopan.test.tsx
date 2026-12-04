@@ -18,16 +18,16 @@ function must<T extends Element>(root: ParentNode, selector: string): T {
 }
 const node = (c: ParentNode, id: string) => must<HTMLElement>(c, `[data-id="${id}"]`);
 const view = (c: ParentNode) => {
-  const m = /translate\((-?[\d.e-]+)px, (-?[\d.e-]+)px\) scale\(([\d.]+)\)/.exec(
+  const m = /translate\((-?[\d.e-]+)px(?:, (-?[\d.e-]+)px)?\) scale\(([\d.]+)\)/.exec(
     must<HTMLElement>(c, '.flowinger-viewport').style.transform,
   );
   if (!m) throw new Error('unparseable viewport');
-  return { x: Number(m[1]), y: Number(m[2]), zoom: Number(m[3]) };
+  return { x: Number(m[1]), y: Number(m[2] ?? 0), zoom: Number(m[3]) };
 };
 const nodeAt = (c: ParentNode, id: string) => {
-  const m = /translate\((-?[\d.e-]+)px, (-?[\d.e-]+)px\)/.exec(node(c, id).style.transform);
+  const m = /translate\((-?[\d.e-]+)px(?:, (-?[\d.e-]+)px)?\)/.exec(node(c, id).style.transform);
   if (!m) throw new Error('unparseable node');
-  return { x: Number(m[1]), y: Number(m[2]) };
+  return { x: Number(m[1]), y: Number(m[2] ?? 0) };
 };
 /** Lets `n` animation frames go by. */
 const frames = (n: number) => {

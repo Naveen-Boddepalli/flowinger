@@ -54,7 +54,7 @@ describe('nodeExtent', () => {
     drag(container, 'a', 500, 500);
     expect(at(container, 'a')).toBe('translate(200px, 160px)'); // 300 - 100, 200 - 40
     drag(container, 'a', -900, -900);
-    expect(at(container, 'a')).toBe('translate(0px, 0px)');
+    expect(at(container, 'a')).toBe('translate(0px)');
   });
 
   it('lets a node’s own extent win', () => {
@@ -73,14 +73,14 @@ describe('nodeExtent', () => {
     fireEvent.click(el(container, 'b'), { shiftKey: true });
     drag(container, 'a', 500, 0);
     // b may go 100 to the right (to 200), so a goes 100 too — they keep their distance.
-    expect(at(container, 'a')).toBe('translate(100px, 0px)');
-    expect(at(container, 'b')).toBe('translate(200px, 0px)');
+    expect(at(container, 'a')).toBe('translate(100px)');
+    expect(at(container, 'b')).toBe('translate(200px)');
   });
 
   it('does not bound a node when there is no extent', () => {
     const { container } = render(<FlowingerCanvas nodes={[box('a', 0, 0)]} nodesDraggable />);
     drag(container, 'a', 5000, 0);
-    expect(at(container, 'a')).toBe('translate(5000px, 0px)');
+    expect(at(container, 'a')).toBe('translate(5000px)');
   });
 });
 
@@ -107,8 +107,8 @@ describe('snapToGrid', () => {
     fireEvent.click(el(container, 'a'));
     fireEvent.click(el(container, 'b'), { shiftKey: true });
     drag(container, 'a', 33, 0);
-    expect(at(container, 'a')).toBe('translate(40px, 0px)');
-    expect(at(container, 'b')).toBe('translate(47px, 0px)'); // still 7 to the right
+    expect(at(container, 'a')).toBe('translate(40px)');
+    expect(at(container, 'b')).toBe('translate(47px)'); // still 7 to the right
   });
 
   it('snaps where the node lands, not how far it moved — so a node off the grid comes onto it', () => {
@@ -116,7 +116,7 @@ describe('snapToGrid', () => {
       <FlowingerCanvas nodes={[box('a', 7, 3)]} nodesDraggable snapToGrid snapGrid={[20, 20]} />,
     );
     drag(container, 'a', 33, 4); // 7 + 33 = 40, 3 + 4 = 7
-    expect(at(container, 'a')).toBe('translate(40px, 0px)');
+    expect(at(container, 'a')).toBe('translate(40px)');
   });
 
   it('is off unless asked for', () => {
@@ -240,7 +240,7 @@ describe('the fitView prop', () => {
   it('does nothing without the prop', () => {
     stubPane();
     const { container } = render(<FlowingerCanvas nodes={nodes} />);
-    expect(viewportOf(container)).toBe('translate(0px, 0px) scale(1)');
+    expect(viewportOf(container)).toBe('translate(0px) scale(1)');
   });
 
   it('frames under StrictMode too — which is how create-vite and Next.js run an app in development', () => {
@@ -294,7 +294,7 @@ describe('the fitView prop', () => {
     );
 
     const { container } = render(<FlowingerCanvas nodes={nodes} fitView fitViewOptions={{ padding: 0 }} />);
-    expect(viewportOf(container)).toBe('translate(0px, 0px) scale(1)');
+    expect(viewportOf(container)).toBe('translate(0px) scale(1)');
 
     pane = { width: 800, height: 600 };
     act(() => {
@@ -315,7 +315,7 @@ describe('the fitView prop', () => {
   it('waits for the nodes to exist and be measured', () => {
     stubPane();
     const { container, rerender } = render(<FlowingerCanvas nodes={[]} fitView fitViewOptions={{ padding: 0 }} />);
-    expect(viewportOf(container)).toBe('translate(0px, 0px) scale(1)');
+    expect(viewportOf(container)).toBe('translate(0px) scale(1)');
     rerender(<FlowingerCanvas nodes={nodes} fitView fitViewOptions={{ padding: 0 }} />);
     expect(viewportOf(container)).toBe('translate(0px, 260px) scale(2)');
   });

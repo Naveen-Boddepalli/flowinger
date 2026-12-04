@@ -244,23 +244,23 @@ describe('nodeDragThreshold', () => {
   it('is the engine\'s own 3 px until it is given', () => {
     const { container } = render(<FlowingerCanvas nodes={[at('a', 0, 0)]} nodesDraggable />);
     dragBy(container, 'a', 2);
-    expect(transformOf(container, 'a')).toBe('translate(0px, 0px)');
+    expect(transformOf(container, 'a')).toBe('translate(0px)');
     dragBy(container, 'a', 5);
-    expect(transformOf(container, 'a')).toBe('translate(5px, 0px)');
+    expect(transformOf(container, 'a')).toBe('translate(5px)');
   });
 
   it('is what it says — and 0 means no threshold, not the default', () => {
     const { container } = render(<FlowingerCanvas nodes={[at('a', 0, 0)]} nodesDraggable nodeDragThreshold={0} />);
     dragBy(container, 'a', 1);
-    expect(transformOf(container, 'a')).toBe('translate(1px, 0px)');
+    expect(transformOf(container, 'a')).toBe('translate(1px)');
   });
 
   it('can be larger than the default', () => {
     const { container } = render(<FlowingerCanvas nodes={[at('a', 0, 0)]} nodesDraggable nodeDragThreshold={20} />);
     dragBy(container, 'a', 10);
-    expect(transformOf(container, 'a')).toBe('translate(0px, 0px)');
+    expect(transformOf(container, 'a')).toBe('translate(0px)');
     dragBy(container, 'a', 25);
-    expect(transformOf(container, 'a')).toBe('translate(25px, 0px)');
+    expect(transformOf(container, 'a')).toBe('translate(25px)');
   });
 });
 
@@ -276,7 +276,7 @@ describe('panActivationKeyCode', () => {
     fireEvent.pointerDown(pane, pointer({ clientX: 100, clientY: 100 }));
     fireEvent.pointerMove(pane, pointer({ clientX: 160, clientY: 120 }));
     fireEvent.pointerUp(pane, pointer({ clientX: 160, clientY: 120 }));
-    expect(viewportOf(container)).toBe('translate(0px, 0px) scale(1)');
+    expect(viewportOf(container)).toBe('translate(0px) scale(1)');
     warn.mockRestore();
   });
 
@@ -291,7 +291,7 @@ describe('panActivationKeyCode', () => {
     });
     fireEvent.pointerDown(barePane, pointer({ clientX: 100, clientY: 100 }));
     fireEvent.pointerMove(barePane, pointer({ clientX: 160, clientY: 120 }));
-    expect(viewportOf(bare.container)).toBe('translate(0px, 0px) scale(1)');
+    expect(viewportOf(bare.container)).toBe('translate(0px) scale(1)');
     bare.unmount();
     warn.mockRestore();
 
