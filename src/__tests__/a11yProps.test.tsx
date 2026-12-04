@@ -25,11 +25,11 @@ function must<T extends Element>(root: ParentNode, selector: string): T {
 }
 const node = (c: ParentNode, id: string) => must<HTMLElement>(c, `[data-id="${id}"]`);
 const viewOf = (c: ParentNode) => {
-  const m = /translate\((-?[\d.e-]+)px, (-?[\d.e-]+)px\) scale\(([\d.]+)\)/.exec(
+  const m = /translate\((-?[\d.e-]+)px(?:, (-?[\d.e-]+)px)?\) scale\(([\d.]+)\)/.exec(
     must<HTMLElement>(c, '.flowinger-viewport').style.transform,
   );
   if (!m) throw new Error('unparseable viewport');
-  return { x: Number(m[1]), y: Number(m[2]), zoom: Number(m[3]) };
+  return { x: Number(m[1]), y: Number(m[2] ?? 0), zoom: Number(m[3]) };
 };
 const n = (id: string, x: number, y: number, extra: Partial<Node> = {}): Node => ({
   id,

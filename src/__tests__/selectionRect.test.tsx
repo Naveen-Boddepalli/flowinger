@@ -45,7 +45,7 @@ describe('the rectangle round a box selection', () => {
     const r = rect(container);
     expect(r).not.toBeNull();
     // From a's top-left to b's bottom-right: (0, 0) to (400, 140).
-    expect(r?.style.transform).toBe('translate(0px, 0px)');
+    expect(r?.style.transform).toBe('translate(0px)');
     expect(r?.style.width).toBe('400px');
     expect(r?.style.height).toBe('140px');
     expect(r?.closest('.flowinger-viewport')).not.toBeNull();
@@ -165,7 +165,7 @@ describe('the rectangle in a controlled flow, where a change is applied after th
     const { container } = render(<Controlled />);
     box(container, [-10, -10], [420, 160]); // a and b
     const r = must<HTMLElement>(container, '.flowinger-nodesselection-rect');
-    expect(r.style.transform).toBe('translate(0px, 0px)');
+    expect(r.style.transform).toBe('translate(0px)');
     fireEvent.pointerDown(r, pointer({ clientX: 100, clientY: 70 }));
     fireEvent.pointerMove(r, pointer({ clientX: 160, clientY: 100 }));
     fireEvent.pointerUp(r, pointer({ clientX: 160, clientY: 100 }));

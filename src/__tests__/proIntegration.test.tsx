@@ -646,15 +646,15 @@ describe('export', () => {
     vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
       const el = this as HTMLElement;
       const viewport = root.querySelector<HTMLElement>('.flowinger-viewport');
-      const m = /translate\(\s*(-?[\d.]+)px,\s*(-?[\d.]+)px\)\s*scale\(\s*([\d.]+)/.exec(viewport?.style.transform ?? '');
-      const [tx, ty, zoom] = m ? [Number(m[1]), Number(m[2]), Number(m[3])] : [0, 0, 1];
+      const m = /translate\(\s*(-?[\d.]+)px(?:,\s*(-?[\d.]+)px)?\)\s*scale\(\s*([\d.]+)/.exec(viewport?.style.transform ?? '');
+      const [tx, ty, zoom] = m ? [Number(m[1]), Number(m[2] ?? 0), Number(m[3])] : [0, 0, 1];
       const rect = (l: number, t: number, w: number, h: number) =>
         ({ left: l, top: t, width: w, height: h, right: l + w, bottom: t + h, x: l, y: t, toJSON() {} }) as DOMRect;
       if (el === viewport) return rect(tx, ty, 800 * zoom, 600 * zoom);
       if (el.classList?.contains('react-flow__node')) {
-        const at = /translate\(\s*(-?[\d.]+)px,\s*(-?[\d.]+)px/.exec(el.style.transform);
+        const at = /translate\(\s*(-?[\d.]+)px(?:,\s*(-?[\d.]+)px)?\)/.exec(el.style.transform);
         const x = at ? Number(at[1]) : 0;
-        const y = at ? Number(at[2]) : 0;
+        const y = at ? Number(at[2] ?? 0) : 0;
         return rect(tx + x * zoom, ty + y * zoom, parseFloat(el.style.width) * zoom, parseFloat(el.style.height) * zoom);
       }
       return rect(0, 0, 0, 0);

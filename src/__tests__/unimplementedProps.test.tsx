@@ -144,10 +144,10 @@ describe('ease', () => {
     run(150);
     expect(seen.length).toBeGreaterThan(0);
     expect(seen.every((t) => t >= 0 && t < 1)).toBe(true);
-    expect(shown(container)).toBe('translate(0px, 0px) scale(1)');
+    expect(shown(container)).toBe('translate(0px) scale(1)');
     run(300);
     await expect(done).resolves.toBe(true);
-    expect(shown(container)).toBe('translate(100px, 0px) scale(1)');
+    expect(shown(container)).toBe('translate(100px) scale(1)');
   });
 
   it('is ease-out cubic when none is given, so the move is past halfway by half the time', () => {
@@ -160,6 +160,6 @@ describe('ease', () => {
     const x = Number(/translate\((-?[\d.]+)px/.exec(shown(container))?.[1]);
     expect(x).toBeGreaterThan(75); // ease-out cubic is 87.5 at t = 0.5; linear would be 50
     run(600);
-    expect(shown(container)).toBe('translate(100px, 0px) scale(1)');
+    expect(shown(container)).toBe('translate(100px) scale(1)');
   });
 });

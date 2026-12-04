@@ -341,7 +341,7 @@ describe('dragging one end to another handle', () => {
     dragEnd(container, 'target', null, [400, 400]);
     release(400, 400);
     fireEvent.click(anchor(container, 'target'));
-    expect(must<HTMLElement>(container, '.flowinger-viewport').style.transform).toBe('translate(0px, 0px) scale(1)');
+    expect(must<HTMLElement>(container, '.flowinger-viewport').style.transform).toBe('translate(0px) scale(1)');
     expect(onSelectionChange).not.toHaveBeenCalled();
     expect(anchors(container)).toHaveLength(2);
   });
@@ -360,7 +360,7 @@ describe('dragging one end to another handle', () => {
     const pane = container.firstElementChild as Element;
     fireEvent.pointerDown(pane, { pointerId: 2, button: 0, clientX: 100, clientY: 100 });
     fireEvent.pointerMove(pane, { pointerId: 2, button: 0, clientX: 160, clientY: 100 });
-    expect(must<HTMLElement>(container, '.flowinger-viewport').style.transform).toBe('translate(60px, 0px) scale(1)');
+    expect(must<HTMLElement>(container, '.flowinger-viewport').style.transform).toBe('translate(60px) scale(1)');
   });
 
   it('needs the end it keeps to have a handle: with none registered, nothing starts', () => {

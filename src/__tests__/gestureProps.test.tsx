@@ -14,8 +14,8 @@ const pane = (c: ParentNode) => must<HTMLElement>(c, '.flowinger');
 const viewportOf = (c: ParentNode) => must<HTMLElement>(c, '.flowinger-viewport').style.transform;
 const zoomOf = (c: ParentNode) => Number(/scale\(([-\d.e]+)\)/.exec(viewportOf(c))?.[1]);
 const translateOf = (c: ParentNode) => {
-  const m = /translate\(([-\d.e]+)px, ([-\d.e]+)px\)/.exec(viewportOf(c));
-  return { x: Number(m?.[1]), y: Number(m?.[2]) };
+  const m = /translate\(([-\d.e]+)px(?:, ([-\d.e]+)px)?\)/.exec(viewportOf(c));
+  return { x: Number(m?.[1]), y: Number(m?.[2] ?? 0) };
 };
 const pointer = (extra: Record<string, number | boolean>) => ({ pointerId: 1, button: 0, ...extra });
 
@@ -467,7 +467,7 @@ describe('selectionKeyCode', () => {
     const { container } = render(<FlowingerCanvas nodes={nodes} elementsSelectable selectionKeyCode="Alt" />);
     sweep(container, { altKey: true });
     expect(selected(container)).toEqual(['b']);
-    expect(viewportOf(container)).toBe('translate(0px, 0px) scale(1)'); // a box does not pan
+    expect(viewportOf(container)).toBe('translate(0px) scale(1)'); // a box does not pan
     sweep(container, { shiftKey: true });
     expect(viewportOf(container)).not.toBe('translate(0px, 0px) scale(1)'); // Shift is just a pan now
   });

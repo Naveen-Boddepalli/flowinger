@@ -198,7 +198,7 @@ describe('moving nodes that have children', () => {
   it('moves a child alone, in its parent’s coordinates, when the child is dragged', () => {
     const { container } = render(<FlowingerCanvas nodes={nodes()} nodesDraggable />);
     drag(container, 'c', 30, 20);
-    expect(at(container, 'p')).toBe('translate(0px, 0px)');
+    expect(at(container, 'p')).toBe('translate(0px)');
     expect(at(container, 'c')).toBe('translate(40px, 30px)');
     expect(at(container, 'g')).toBe('translate(45px, 35px)'); // it goes with c
   });
@@ -254,7 +254,7 @@ describe('moving nodes that have children', () => {
     const grid = [n('p', 7, 0), n('c', 0, 0, { parentId: 'p' })];
     const { container } = render(<FlowingerCanvas nodes={grid} nodesDraggable snapToGrid snapGrid={[20, 20]} />);
     drag(container, 'c', 33, 0); // 7 + 33 = 40 on the canvas
-    expect(at(container, 'c')).toBe('translate(40px, 0px)');
+    expect(at(container, 'c')).toBe('translate(40px)');
   });
 
   it('nudges a parent and its selected child once, not twice', () => {
@@ -262,7 +262,7 @@ describe('moving nodes that have children', () => {
     fireEvent.click(el(container, 'p'));
     fireEvent.click(el(container, 'c'), { shiftKey: true });
     fireEvent.keyDown(el(container, 'p'), { key: 'ArrowRight' });
-    expect(at(container, 'p')).toBe('translate(5px, 0px)');
+    expect(at(container, 'p')).toBe('translate(5px)');
     expect(at(container, 'c')).toBe('translate(15px, 10px)'); // +5, not +10
   });
 

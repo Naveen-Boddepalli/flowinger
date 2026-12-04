@@ -76,7 +76,7 @@ describe('selection box', () => {
     expect(container.querySelector('.flowinger-selection')).toBeNull();
     expect(selectedIds(container)).toEqual(['a', 'b']);
     expect(onSelectionEnd).toHaveBeenCalledTimes(1);
-    expect(viewportOf(container)).toBe('translate(0px, 0px) scale(1)'); // it did not pan
+    expect(viewportOf(container)).toBe('translate(0px) scale(1)'); // it did not pan
   });
 
   it('follows the pointer: shrinking the box gives nodes back', () => {
@@ -125,7 +125,7 @@ describe('selection box', () => {
     const { container } = render(<FlowingerCanvas nodes={row()} elementsSelectable selectionOnDrag />);
     sweep(container, [320, 60], [-10, -10]);
     expect(selectedIds(container)).toEqual(['a', 'b']);
-    expect(viewportOf(container)).toBe('translate(0px, 0px) scale(1)');
+    expect(viewportOf(container)).toBe('translate(0px) scale(1)');
   });
 
   it('pans on a plain drag when selectionOnDrag is off', () => {
@@ -141,7 +141,7 @@ describe('selection box', () => {
     );
     fireEvent.pointerDown(pane(container), pointer({ clientX: 100, clientY: 100, button: 1 }));
     fireEvent.pointerMove(pane(container), pointer({ clientX: 140, clientY: 100, button: 1 }));
-    expect(viewportOf(container)).toBe('translate(40px, 0px) scale(1)');
+    expect(viewportOf(container)).toBe('translate(40px) scale(1)');
     expect(container.querySelector('.flowinger-selection')).toBeNull();
   });
 
@@ -251,7 +251,7 @@ describe('panOnScroll', () => {
   it('does not zoom at all when zoomOnScroll is off, and lets the page have the event', () => {
     const { container } = render(<FlowingerCanvas nodes={row()} panOnScroll zoomOnScroll={false} />);
     const notPrevented = wheel(container, { deltaY: -100, ctrlKey: true });
-    expect(viewportOf(container)).toBe('translate(0px, 0px) scale(1)');
+    expect(viewportOf(container)).toBe('translate(0px) scale(1)');
     expect(notPrevented).toBe(true);
   });
 
@@ -309,7 +309,7 @@ describe('Panel', () => {
     fireEvent.pointerMove(target, pointer({ clientX: 80, clientY: 0 }));
     fireEvent.pointerUp(target, pointer({ clientX: 80, clientY: 0 }));
     fireEvent.click(target);
-    expect(viewportOf(container)).toBe('translate(0px, 0px) scale(1)');
+    expect(viewportOf(container)).toBe('translate(0px) scale(1)');
     expect(selectedIds(container)).toEqual(['a']);
     expect(onPaneClick).not.toHaveBeenCalled();
   });

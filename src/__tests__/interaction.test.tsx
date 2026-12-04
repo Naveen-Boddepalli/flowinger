@@ -620,7 +620,7 @@ describe('moving a selected node with the arrow keys', () => {
   it('nudges by 5, or 20 with Shift, and leaves an unselected node alone', () => {
     const { container } = render(<FlowingerCanvas nodes={abc()} nodesDraggable elementsSelectable />);
     const notPrevented = fireEvent.keyDown(node(container, 'a'), { key: 'ArrowRight' });
-    expect(at(container, 'a')).toBe('translate(0px, 0px)'); // not selected
+    expect(at(container, 'a')).toBe('translate(0px)'); // not selected
     expect(notPrevented).toBe(true); // and the page keeps its arrow key
     fireEvent.click(node(container, 'a'));
     fireEvent.keyDown(node(container, 'a'), { key: 'ArrowRight' });
@@ -629,7 +629,7 @@ describe('moving a selected node with the arrow keys', () => {
     fireEvent.keyDown(node(container, 'a'), { key: 'ArrowLeft', shiftKey: true });
     expect(at(container, 'a')).toBe('translate(-15px, 5px)');
     fireEvent.keyDown(node(container, 'a'), { key: 'ArrowUp' });
-    expect(at(container, 'a')).toBe('translate(-15px, 0px)');
+    expect(at(container, 'a')).toBe('translate(-15px)');
   });
 
   it('moves the whole selection, one grid cell at a time when snapping', () => {
@@ -639,19 +639,19 @@ describe('moving a selected node with the arrow keys', () => {
     fireEvent.click(node(container, 'a'));
     fireEvent.click(node(container, 'b'), { shiftKey: true });
     fireEvent.keyDown(node(container, 'a'), { key: 'ArrowRight' });
-    expect(at(container, 'a')).toBe('translate(10px, 0px)');
-    expect(at(container, 'b')).toBe('translate(210px, 0px)');
-    expect(at(container, 'c')).toBe('translate(400px, 0px)');
+    expect(at(container, 'a')).toBe('translate(10px)');
+    expect(at(container, 'b')).toBe('translate(210px)');
+    expect(at(container, 'c')).toBe('translate(400px)');
   });
 
   it('does nothing for a node that cannot be dragged, and stops at the extent', () => {
     const { container, rerender } = render(<FlowingerCanvas nodes={abc()} elementsSelectable />);
     fireEvent.click(node(container, 'a'));
     fireEvent.keyDown(node(container, 'a'), { key: 'ArrowRight' });
-    expect(at(container, 'a')).toBe('translate(0px, 0px)');
+    expect(at(container, 'a')).toBe('translate(0px)');
     rerender(<FlowingerCanvas nodes={abc()} nodesDraggable elementsSelectable nodeExtent={[[0, 0], [1000, 1000]]} />);
     fireEvent.keyDown(node(container, 'a'), { key: 'ArrowLeft' });
-    expect(at(container, 'a')).toBe('translate(0px, 0px)'); // already at the wall
+    expect(at(container, 'a')).toBe('translate(0px)'); // already at the wall
   });
 
   it('reports the move as a change in a controlled flow', () => {

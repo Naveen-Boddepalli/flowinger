@@ -248,7 +248,7 @@ describe('a core canvas with no features', () => {
     const { container } = render(
       <FlowingerCore nodes={pair()} edges={[{ id: 'ab', source: 'a', target: 'b' }]} />,
     );
-    expect(at(container, 'b')).toBe('translate(200px, 0px)');
+    expect(at(container, 'b')).toBe('translate(200px)');
     expect(container.querySelector('[data-testid="rf__edge-ab"] path')).not.toBeNull();
 
     fireEvent.pointerDown(pane(container), pointer({ clientX: 100, clientY: 100 }));
@@ -264,7 +264,7 @@ describe('a core canvas with no features', () => {
     fireEvent.pointerDown(a, pointer({ clientX: 10, clientY: 10 }));
     fireEvent.pointerMove(a, pointer({ clientX: 60, clientY: 40 }));
     fireEvent.pointerUp(a, pointer({ clientX: 60, clientY: 40 }));
-    expect(at(container, 'a')).toBe('translate(0px, 0px)');
+    expect(at(container, 'a')).toBe('translate(0px)');
     expect(a.classList.contains('dragging')).toBe(false);
   });
 
@@ -460,7 +460,7 @@ describe('features given one at a time', () => {
     expect(a.classList.contains('dragging')).toBe(true);
     fireEvent.pointerUp(a, pointer({ clientX: 60, clientY: 40 }));
     expect(a.classList.contains('dragging')).toBe(false);
-    expect(viewportOf(container)).toBe('translate(0px, 0px) scale(1)'); // the press did not pan
+    expect(viewportOf(container)).toBe('translate(0px) scale(1)'); // the press did not pan
   });
 
   it('connect: handles take the pointer, and reconnect brings it along', () => {
@@ -500,7 +500,7 @@ describe('features given one at a time', () => {
     expect(node(container, 'b').classList.contains('selected')).toBe(false);
     fireEvent.pointerUp(pane(container), pointer({ clientX: 150, clientY: 100 }));
     expect(container.querySelector('.flowinger-selection')).toBeNull();
-    expect(viewportOf(container)).toBe('translate(0px, 0px) scale(1)');
+    expect(viewportOf(container)).toBe('translate(0px) scale(1)');
   });
 
   it('delete: the key removes the selection', async () => {
@@ -571,7 +571,7 @@ describe('a feature of your own', () => {
     const a = node(container, 'a');
     fireEvent.pointerDown(a, pointer({ clientX: 10, clientY: 10 }));
     fireEvent.pointerMove(a, pointer({ clientX: 30, clientY: 10 }));
-    expect(at(container, 'a')).toBe('translate(20px, 0px)');
+    expect(at(container, 'a')).toBe('translate(20px)');
   });
 
   it('adds to the whole canvas: FlowingerCanvas keeps all of its own', () => {
@@ -581,7 +581,7 @@ describe('a feature of your own', () => {
     const a = node(container, 'a');
     fireEvent.pointerDown(a, pointer({ clientX: 0, clientY: 0 }));
     fireEvent.pointerMove(a, pointer({ clientX: 30, clientY: 0 }));
-    expect(at(container, 'a')).toBe('translate(30px, 0px)');
+    expect(at(container, 'a')).toBe('translate(30px)');
   });
 });
 
@@ -593,9 +593,9 @@ describe('what a feature adds to the canvas’s own handling', () => {
     });
     const { container } = render(<FlowingerCanvas nodes={pair()} keyboardNavigation features={[takes('ArrowRight')]} />);
     fireEvent.keyDown(pane(container), { key: 'ArrowRight' }); // taken: Right would have panned the view
-    expect(viewportOf(container)).toBe('translate(0px, 0px) scale(1)');
+    expect(viewportOf(container)).toBe('translate(0px) scale(1)');
     fireEvent.keyDown(pane(container), { key: 'ArrowLeft' }); // not taken: the canvas pans
-    expect(viewportOf(container)).toBe('translate(50px, 0px) scale(1)');
+    expect(viewportOf(container)).toBe('translate(50px) scale(1)');
   });
 
   it('can take a press, and then it is not a pan', () => {
@@ -603,7 +603,7 @@ describe('what a feature adds to the canvas’s own handling', () => {
     const { container } = render(<FlowingerCanvas nodes={pair()} features={[takes]} />);
     fireEvent.pointerDown(pane(container), pointer({ clientX: 100, clientY: 100 }));
     fireEvent.pointerMove(pane(container), pointer({ clientX: 160, clientY: 140 }));
-    expect(viewportOf(container)).toBe('translate(0px, 0px) scale(1)');
+    expect(viewportOf(container)).toBe('translate(0px) scale(1)');
   });
 
   it('lets a press go by that it does not take — and that is a pan', () => {
@@ -617,7 +617,7 @@ describe('what a feature adds to the canvas’s own handling', () => {
   it('makes the canvas focusable without a tab stop or a focus ring — unless it is a tab stop already', () => {
     const plain = render(<FlowingerCanvas nodes={pair()} elementsSelectable />);
     expect(pane(plain.container).getAttribute('tabindex')).toBe('-1');
-    expect(pane(plain.container).style.outline).toBe('none');
+    expect(pane(plain.container).style.outlineStyle).toBe('none');
     plain.unmount();
     const stop = render(<FlowingerCanvas nodes={pair()} elementsSelectable keyboardNavigation />);
     expect(pane(stop.container).getAttribute('tabindex')).toBe('0');

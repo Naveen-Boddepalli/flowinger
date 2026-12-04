@@ -172,7 +172,7 @@ describe("interpolate: 'smooth'", () => {
     run(100);
     expect(Math.min(...during)).toBeLessThan(0.9);
     expect(zoomNow(container)).toBe(1);
-    expect(must<HTMLElement>(container, '.flowinger-viewport').style.transform).toBe('translate(-3000px, 0px) scale(1)');
+    expect(must<HTMLElement>(container, '.flowinger-viewport').style.transform).toBe('translate(-3000px) scale(1)');
   });
 
   it("'linear', and left out, keep the zoom as it was all the way", () => {
@@ -219,10 +219,10 @@ describe("MiniMap's inversePan", () => {
     const b = screenOf(svg, 350, 120);
     fireEvent.pointerDown(svg, pointer(a));
     fireEvent.pointerMove(svg, pointer(b));
-    const m = /translate\((-?[\d.]+)px, (-?[\d.]+)px\) scale\(([\d.]+)\)/.exec(
+    const m = /translate\((-?[\d.]+)px(?:, (-?[\d.]+)px)?\) scale\(([\d.]+)\)/.exec(
       must<HTMLElement>(container, '.flowinger-viewport').style.transform,
     );
-    const [x = 0, y = 0, z = 1] = [m?.[1], m?.[2], m?.[3]].map(Number);
+    const [x = 0, y = 0, z = 1] = [m?.[1], m?.[2] ?? 0, m?.[3]].map(Number);
     return { cx: (400 - x) / z, cy: (300 - y) / z };
   }
 
@@ -364,7 +364,7 @@ describe("Controls' lock", () => {
   it('from a canvas that is not interactive, a press makes it so, as in React Flow', () => {
     const { container } = mount({ showInteractive: true, onInteractiveChange: onChange });
     drag(container);
-    expect(node(container, 'a').style.transform).toBe('translate(0px, 0px)');
+    expect(node(container, 'a').style.transform).toBe('translate(0px)');
     fireEvent.click(lock(container) as HTMLButtonElement);
     expect(onChange).toHaveBeenLastCalledWith(true);
     drag(container);

@@ -3,6 +3,7 @@ import { act, fireEvent, render } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
 import { getViewportForBounds as reactFlowsFit } from '@xyflow/react';
 import { FlowingerContext } from '../context.ts';
+import { styled } from './styled.ts';
 import { DEFAULT_ENGINE_OPTIONS, createFlowingerStore } from '../store.ts';
 import {
   FlowingerCanvas,
@@ -127,7 +128,7 @@ describe('defaultViewport', () => {
         </div>
       </FlowingerProvider>,
     );
-    expect(viewportOf(container)).toBe(`translate(${String(want.x)}px, ${String(want.y)}px) scale(${String(want.zoom)})`);
+    expect(viewportOf(container)).toBe(styled(`translate(${String(want.x)}px, ${String(want.y)}px) scale(${String(want.zoom)})`));
   });
 
   it('does not move a provider that is there already, so nothing stirs for it', () => {
