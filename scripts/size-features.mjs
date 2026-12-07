@@ -20,7 +20,7 @@ async function size(feature) {
   const result = await build({
     configFile: false, logLevel: 'silent', root,
     define: { 'process.env.NODE_ENV': '"production"' },
-    build: { write: false, minify: true, lib: { entry: file, formats: ['es'], fileName: 'x' }, rollupOptions: { external: ['react', 'react-dom', 'react/jsx-runtime'] } },
+    build: { write: false, minify: true, lib: { entry: file, formats: ['es'], fileName: 'x' }, rollupOptions: { external: ['react', 'react-dom', 'react/jsx-runtime'], output: { minify: true } } },
   });
   const out = (Array.isArray(result) ? result[0] : result).output[0];
   return gzipSync(out.code, { level: 9 }).length / 1000;

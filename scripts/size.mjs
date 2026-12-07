@@ -4,6 +4,12 @@
 //
 //   pnpm size                          print both
 //   pnpm size --max-full 24 --max-lean 16   fail if either is over its budget
+//
+// Library mode leaves an ES build's whitespace and comments in (Vite keeps them so a later bundler can still read
+// the pure annotations), but an app's production build takes them out. `output: { minify: true }` does that here,
+// so the figures are what an app ships: a Vite app built from size-entry.ts measures within 0.2 kB of them (the
+// difference is Vite's own modulepreload polyfill). Up to 2.2.0 these figures kept the whitespace, which made the
+// whole canvas read 40.65 kB where an app shipped 34.96.
 import { gzipSync } from 'node:zlib';
 import { build } from 'vite';
 
@@ -27,7 +33,7 @@ for (const { name, entry, max } of entries) {
       write: false,
       minify: true,
       lib: { entry, formats: ['es'], fileName: 'size' },
-      rollupOptions: { external: ['react', 'react-dom', 'react/jsx-runtime'] },
+      rollupOptions: { external: ['react', 'react-dom', 'react/jsx-runtime'], output: { minify: true } },
     },
   });
   const output = (Array.isArray(result) ? result[0] : result).output[0];

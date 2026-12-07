@@ -10,6 +10,17 @@ The design notes behind each release — what was measured, what was tried and d
 
 ## [Unreleased]
 
+### Changed
+
+- **The size figures are what an app ships.** `pnpm size` (and `size-dist`, `size-features`, `size-map`) built the
+  measured bundle in Vite's library mode, which leaves an ES build's whitespace and comments in so a later bundler can
+  read its pure annotations; an app's production build takes them out. The scripts now minify the output's whitespace
+  too, and agree within 0.2 kB with a Vite app built from the same entry (the difference is Vite's modulepreload
+  polyfill). The core reads 18.54 kB gzipped (was 21.45) and the whole canvas 34.96 (was 40.65). **The library did not
+  change**: these are the bytes it always cost, now measured as an app pays them. The budgets follow, with the same
+  headroom as before: 19 kB for the core (was 22) and 35.5 for the whole canvas (was 41). The per-feature table in
+  [Features](docs/features.md) is measured again; some of its figures had not been since 1.x.
+
 ## [2.2.0] - 2026-11-28
 
 **Culling asks a grid what is near the view**, so a long pan across a large graph with `onlyRenderVisibleElements` on

@@ -50,7 +50,7 @@ async function bundle(patches = []) {
       write: false,
       minify: true,
       lib: { entry, formats: ['es'], fileName: 'size' },
-      rollupOptions: { external: ['react', 'react-dom', 'react/jsx-runtime'] },
+      rollupOptions: { external: ['react', 'react-dom', 'react/jsx-runtime'], output: { minify: true } },
     },
   });
   const chunk = (Array.isArray(result) ? result[0] : result).output[0];
