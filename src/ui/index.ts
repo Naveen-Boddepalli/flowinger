@@ -2,3 +2,4 @@
 // variables (no stylesheet, no utility framework). A separate entry point: the core pays nothing for it.
 export * from './nodes.tsx';
 export * from './edges.tsx';
+export * from './panels.tsx';
