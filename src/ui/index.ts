@@ -1,3 +1,4 @@
 // flowinger/ui — ready-made nodes, edges and panels for a node editor, styled from the canvas's `--flowinger-*`
 // variables (no stylesheet, no utility framework). A separate entry point: the core pays nothing for it.
 export * from './nodes.tsx';
+export * from './edges.tsx';
