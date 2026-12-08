@@ -82,6 +82,10 @@
       "types": "./dist/pro/index.d.ts",
       "default": "./dist/pro/index.js"
     },
+    "./ui": {
+      "types": "./dist/ui/index.d.ts",
+      "default": "./dist/ui/index.js"
+    },
     "./package.json": "./package.json"
   },
   "engines": {
