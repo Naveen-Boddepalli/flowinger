@@ -10,6 +10,26 @@ The design notes behind each release — what was measured, what was tried and d
 
 ## [Unreleased]
 
+Being built on `release/3.0`, for the next major version.
+
+### Added
+
+- **A UI kit, `flowinger/ui`**: ready-made pieces for a node editor, the free counterpart of React Flow's UI
+  component registry, as a package rather than code copied into your project. Nodes: `BaseNode` (with
+  `BaseNodeHeader`, `BaseNodeHeaderTitle`, `BaseNodeContent`, `BaseNodeFooter`), `LabeledHandle`,
+  `NodeStatusIndicator` (running, done or failed, as a marching outline or a spinner overlay), `PlaceholderNode` and
+  `DatabaseSchemaNode`. Edges: `ButtonEdge` (deletes through `deleteElements`, so the delete callbacks fire),
+  `EdgeButton`, `DataEdge` (a field of the source node's data, kept current) and `AnimatedSvgEdge`. Panels:
+  `ZoomSlider` and `NodeSearch` (a combobox; choosing a node moves the view to it and selects it as a click would).
+  No stylesheet and no Tailwind: styled inline from the `--flowinger-*` variables, so `colorMode="light"` reaches it;
+  two new ones, `--flowinger-success` and `--flowinger-error`. Renders on the server; animations stop under
+  `prefers-reduced-motion`. A separate entry point: the core and the whole canvas are unchanged, and the whole kit
+  adds 4.1 kB gzipped to an app. [The UI kit](docs/ui.md).
+
+### Fixed
+
+- Selecting the default node made React warn, in development, that `border` and `borderColor` met across renders.
+
 ### Changed
 
 - **The size figures are what an app ships.** `pnpm size` (and `size-dist`, `size-features`, `size-map`) built the
