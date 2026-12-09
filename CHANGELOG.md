@@ -35,6 +35,10 @@ Being built on `release/3.0`, for the next major version.
 
 ### Fixed
 
+- **`takeSnapshot` passed straight in as a handler threw.** `onFocus={takeSnapshot}`, or `onNodeDragStart={takeSnapshot}`
+  as React Flow Pro's own examples write it, handed it an event, which it took for the state to save and failed to
+  copy. It now saves only a `{ nodes, edges }` it is given, and the graph as it stands for anything else. Found
+  building the workflow example.
 - Selecting the default node made React warn, in development, that `border` and `borderColor` met across renders.
 
 ### Changed

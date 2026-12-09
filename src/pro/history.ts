@@ -7,6 +7,12 @@ export interface HistoryState {
   edges: Edge[];
 }
 
+const isHistoryState = (value: unknown): value is HistoryState =>
+  typeof value === 'object' &&
+  value !== null &&
+  Array.isArray((value as HistoryState).nodes) &&
+  Array.isArray((value as HistoryState).edges);
+
 export interface UseUndoRedoOptions {
   /** Maximum number of history snapshots to keep. Default 50. */
   maxHistory?: number;
@@ -72,7 +78,10 @@ export function useUndoRedo(options: UseUndoRedoOptions = {}): UseUndoRedoResult
 
   const takeSnapshot = useCallback(
     (explicitState?: HistoryState) => {
-      const stateToSave = cloneState(explicitState ?? getCurrentState());
+      // Only a `{ nodes, edges }` is a state to save. Passed straight in as a handler — `onFocus={takeSnapshot}`,
+      // or `onNodeDragStart={takeSnapshot}` as React Flow Pro's examples write it — this is given an event, which
+      // means "now", not a state.
+      const stateToSave = cloneState(isHistoryState(explicitState) ? explicitState : getCurrentState());
       setPast((prev) => {
         const next = [...prev, stateToSave];
         return next.length > maxHistory ? next.slice(next.length - maxHistory) : next;
