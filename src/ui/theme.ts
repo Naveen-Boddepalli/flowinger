@@ -47,3 +47,15 @@ export const KIT_CSS =
   '.flowinger-ui-march{animation:flowinger-ui-march .6s linear infinite}' +
   '.flowinger-ui-spin{transform-origin:center;transform-box:fill-box;animation:flowinger-ui-spin .9s linear infinite}' +
   '@media (prefers-reduced-motion:reduce){.flowinger-ui-march,.flowinger-ui-spin{animation:none}}';
+
+/**
+ * Keeps a pointer's moves coming to `el` while it is down. A pointer the browser does not know — one made up by a
+ * script or a test — cannot be captured and throws; the moves then come only while it is over `el`.
+ */
+export function capture(el: Element, pointerId: number): void {
+  try {
+    el.setPointerCapture?.(pointerId);
+  } catch {
+    // Not a pointer the browser is tracking.
+  }
+}

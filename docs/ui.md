@@ -17,7 +17,7 @@ import {
   so a theme that styles the canvas styles the kit, and `colorMode="light"` reaches it. Each component also has a
   `flowinger-ui-*` class and takes `className` and `style`, for your own CSS.
 - **A separate entry point.** The core and the whole canvas are the same size with it in the package as without;
-  importing all of it adds about 5 kB gzipped.
+  importing all of it adds about 6 kB gzipped.
 - **Renders on the server.** Animations are CSS (`prefers-reduced-motion` stops them) or SVG, nothing waits for
   an effect.
 
@@ -207,6 +207,36 @@ keyboard**. Put it beside the canvas inside the same `FlowingerProvider`, or ins
 | `onAdd` | `(node, item) => void`: what adding does. Default `addNodes(node)`, which a controlled flow hears as an `add` change. Take it to snapshot for undo, select the new node, or refuse |
 | `getId` | The new node's id. Default its type and a count of the nodes this palette has added (`task-1`, `note-2`), skipping ids already on the canvas |
 | `orientation`, `label` | `'vertical'` (default) or `'horizontal'`; what a screen reader calls it (`'Add a node'`) |
+
+## Selecting
+
+### `LassoSelection`
+
+Free-form selection: draw round the nodes you want, as in a whiteboard. It goes inside the canvas, and while
+`active` it covers the canvas and takes the pointer (and a finger) instead of panning. So pair it with a toggle, a
+toolbar button or a held key:
+
+```tsx
+const [lasso, setLasso] = useState(false);
+
+<ReactFlow …>
+  <LassoSelection active={lasso} partial onEnd={() => setLasso(false)} />
+  <Panel position="top-left">
+    <button aria-pressed={lasso} onClick={() => setLasso(true)}>Lasso</button>
+  </Panel>
+</ReactFlow>
+```
+
+It selects through the canvas's own selection, as a selection box does: a controlled flow hears `select` changes,
+`onSelectionChange` fires, and the edges between the nodes it takes are selected too. Holding Shift as the lasso
+begins adds to the selection. Escape drops a lasso being drawn.
+
+| Prop | |
+|---|---|
+| `active` | While `true` it takes the pointer and draws; `false` renders nothing. Default `true` |
+| `partial` | `false` (default): a node is taken when it is wholly inside. `true`: when any of it is (a corner or its centre) |
+| `onSelect` | `(nodes, additive) => void`: what a finished lasso does with what it caught, instead of selecting it |
+| `onStart`, `onEnd` | As a lasso begins and ends (also when Escape drops it), e.g. to turn the tool off after one use |
 
 ## Panels
 

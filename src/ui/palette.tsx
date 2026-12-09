@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as R
 import { createPortal } from 'react-dom';
 import { useFlowinger, useFlowingerStore } from '../context.ts';
 import type { Node, XYPosition } from '../types.ts';
-import { color, cx, radius } from './theme.ts';
+import { capture, color, cx, radius } from './theme.ts';
 
 /** One kind of node the palette offers. */
 export interface PaletteItem {
@@ -146,7 +146,7 @@ export function NodePalette({
 
   const onPointerDown = (item: PaletteItem) => (e: ReactPointerEvent<HTMLButtonElement>) => {
     if (e.button !== 0) return;
-    e.currentTarget.setPointerCapture?.(e.pointerId);
+    capture(e.currentTarget, e.pointerId);
     const p = { x: e.clientX, y: e.clientY };
     setDrag({ item, pointerId: e.pointerId, start: p, at: p, moved: false });
   };

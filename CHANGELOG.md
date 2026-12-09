@@ -22,11 +22,12 @@ Being built on `release/3.0`, for the next major version.
   `EdgeButton`, `DataEdge` (a field of the source node's data, kept current) and `AnimatedSvgEdge`. Panels:
   `ZoomSlider` and `NodeSearch` (a combobox; choosing a node moves the view to it and selects it as a click would).
   `NodePalette`: drag a node kind onto the canvas, or click it or press Enter, to add one — on pointer events, so it
-  works with a finger and from the keyboard, where HTML drag and drop does neither.
+  works with a finger and from the keyboard, where HTML drag and drop does neither. `LassoSelection`: draw round the
+  nodes to select, wholly inside or (`partial`) touched, Shift to add.
   No stylesheet and no Tailwind: styled inline from the `--flowinger-*` variables, so `colorMode="light"` reaches it;
   two new ones, `--flowinger-success` and `--flowinger-error`. Renders on the server; animations stop under
   `prefers-reduced-motion`. A separate entry point: the core and the whole canvas are unchanged, and the whole kit
-  adds 5.1 kB gzipped to an app. [The UI kit](docs/ui.md).
+  adds 5.9 kB gzipped to an app. [The UI kit](docs/ui.md).
 - **Automatic layout, `flowinger/layout`**, with no dependency: `layeredLayout` for directed graphs (cycles, long
   edges, late inputs and sub-flows handled; 1,500 nodes in about 90 ms), `treeLayout` for trees (and graphs that
   are nearly trees), both in four directions and reading measured sizes, and `useAutoLayout`, which lays out once
