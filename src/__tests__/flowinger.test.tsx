@@ -1903,7 +1903,7 @@ describe('Flowinger minimap', () => {
     render(
       <FlowingerProvider>
         <FlowingerCanvas nodes={nodes} {...over.canvas} />
-        <MiniMap width={200} height={150} {...over.mini} />
+        <MiniMap width={200} height={150} pannable {...over.mini} />
         <Zoomer />
       </FlowingerProvider>,
     );

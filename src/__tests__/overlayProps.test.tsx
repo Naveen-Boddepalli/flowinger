@@ -138,6 +138,43 @@ describe('MiniMap props', () => {
     expect(zoomOf(quick.container)).toBeGreaterThan(slowZoom);
   });
 
+  it('by default, as in React Flow, a press or drag on the overview leaves the view alone', () => {
+    const { container } = draw(<MiniMap />);
+    const before = shown(container);
+    const svg = overview(container);
+    fireEvent.pointerDown(svg, { pointerId: 1, button: 0, ...screenOf(svg, 350, 120) });
+    fireEvent.pointerMove(svg, { pointerId: 1, button: 0, ...screenOf(svg, 0, 0) });
+    fireEvent.pointerUp(svg, { pointerId: 1, button: 0, ...screenOf(svg, 0, 0) });
+    expect(shown(container)).toBe(before);
+  });
+
+  it('inside the canvas and not pannable, a drag on the overview does not pan the canvas either', () => {
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(800);
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(600);
+    const { container } = render(
+      <FlowingerCanvas nodes={nodes} panOnDrag>
+        <MiniMap position={null} />
+      </FlowingerCanvas>,
+    );
+    const before = shown(container);
+    const svg = overview(container);
+    fireEvent.pointerDown(svg, { pointerId: 1, button: 0, clientX: 20, clientY: 20 });
+    fireEvent.pointerMove(svg, { pointerId: 1, button: 0, clientX: 120, clientY: 90 });
+    fireEvent.pointerUp(svg, { pointerId: 1, button: 0, clientX: 120, clientY: 90 });
+    expect(shown(container)).toBe(before);
+  });
+
+  it('a wheel tick zooms as `zoomStep={1}` does, by default, as in React Flow', () => {
+    const plain = draw(<MiniMap zoomable />);
+    fireEvent.wheel(overview(plain.container), { deltaY: -10 });
+    const byDefault = zoomOf(plain.container);
+    plain.unmount();
+    const one = draw(<MiniMap zoomable zoomStep={1} />);
+    fireEvent.wheel(overview(one.container), { deltaY: -10 });
+    expect(byDefault).toBeGreaterThan(1);
+    expect(zoomOf(one.container)).toBe(byDefault);
+  });
+
   it('leaves `offsetScale` pixels of the overview round what it shows', () => {
     const none = draw(<MiniMap offsetScale={0} />);
     const [x0, y0, w0, h0] = (overview(none.container).getAttribute('viewBox') ?? '').split(' ').map(Number);

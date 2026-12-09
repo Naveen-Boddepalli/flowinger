@@ -279,8 +279,10 @@ describe('MiniMap', () => {
     expect(mask.getAttribute('stroke-width')).toBe('4');
   });
 
-  it('is pinned to the canvas when given a position, and where it is put when not', () => {
-    expect(draw(<MiniMap />).container.querySelector('.react-flow__panel')).toBeNull();
+  it('is pinned bottom right as in React Flow, where it is told, or with null where it is put', () => {
+    const byDefault = must(draw(<MiniMap />).container, '.react-flow__panel');
+    expect(byDefault.classList.contains('bottom-right')).toBe(true);
+    expect(draw(<MiniMap position={null} />).container.querySelector('.react-flow__panel')).toBeNull();
     const pinned = draw(<MiniMap position="top-right" />);
     const panel = must(pinned.container, '.react-flow__panel');
     expect(panel.classList.contains('top-right')).toBe(true);

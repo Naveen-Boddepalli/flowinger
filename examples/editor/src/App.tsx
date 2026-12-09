@@ -174,7 +174,7 @@ function Editor() {
             <button onClick={reset}>Reset</button>
           </div>
         </Panel>
-        <MiniMap position="bottom-left" />
+        <MiniMap position="bottom-left" pannable />
       </FlowingerCanvas>
     </div>
   );

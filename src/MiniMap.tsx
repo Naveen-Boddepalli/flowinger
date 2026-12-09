@@ -92,9 +92,12 @@ export interface MiniMapProps extends PassThroughHtml<'role', SVGSVGElement> {
   maskStrokeWidth?: number;
   /** The colour behind the overview. Default the surface colour. */
   bgColor?: string;
-  /** Pins the overview to the canvas, as `Panel` does; without it it sits where you put it. */
-  position?: PanelPosition;
-  /** Click or drag on the overview to move the view. Default true. */
+  /**
+   * Pins the overview to a corner or side of the canvas, as `Panel` does. Default `'bottom-right'`, as in React
+   * Flow. `null` leaves it where you put it — in a sidebar, say.
+   */
+  position?: PanelPosition | null;
+  /** Click or drag on the overview to move the view. Default false, as in React Flow. */
   pannable?: boolean;
   /**
    * Drag the other way: the view goes where the pointer is *not* — as far from where the press began as the
@@ -103,7 +106,7 @@ export interface MiniMapProps extends PassThroughHtml<'role', SVGSVGElement> {
   inversePan?: boolean;
   /** The wheel over the overview zooms the canvas, about its centre. Default false. */
   zoomable?: boolean;
-  /** How far one wheel tick zooms, as a multiple of the canvas's own wheel. Default 10, as in React Flow. */
+  /** How far one wheel tick zooms, as a multiple of the canvas's own wheel. Default 1, as in React Flow. */
   zoomStep?: number;
   /**
    * The margin round what is shown, in pixels of the overview. Left out, a twentieth of the larger side of
@@ -149,11 +152,11 @@ export const MiniMap = /*#__PURE__*/ memo(function MiniMap({
   maskStrokeColor,
   maskStrokeWidth = 1,
   bgColor,
-  position,
-  pannable = true,
+  position = 'bottom-right',
+  pannable = false,
   inversePan,
   zoomable = false,
-  zoomStep = 10,
+  zoomStep = 1,
   offsetScale,
   nodeComponent: NodeComponent,
   onNodeClick,
@@ -318,7 +321,8 @@ export const MiniMap = /*#__PURE__*/ memo(function MiniMap({
       ref={svg}
       data-testid="rf__minimap"
       {...rest}
-      className={`flowinger-minimap react-flow__minimap ${className}`.trim()}
+      // `nopan`: a press on the overview is never the canvas's pan, whether or not it pans the view itself.
+      className={`flowinger-minimap react-flow__minimap nopan ${className}`.trim()}
       role="img"
       aria-label={ariaLabel ?? store.labels['minimap.ariaLabel'] ?? 'Minimap'}
       width={width}

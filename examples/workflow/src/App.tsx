@@ -170,7 +170,7 @@ function Builder() {
           fitView
         >
           <Background />
-          <MiniMap position="bottom-right" />
+          <MiniMap pannable />
           <ZoomSlider />
           <NodeSearch />
           <Panel position="top-right" className="toolbar">

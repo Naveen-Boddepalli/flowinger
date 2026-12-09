@@ -10,9 +10,17 @@ The design notes behind each release — what was measured, what was tried and d
 
 ## [Unreleased]
 
-Being built on `release/3.0`, for the next major version. So far it only adds — three new entry points
-(`flowinger/ui`, `flowinger/layout`, `flowinger/devtools`) and an example — and nothing an app on 2.x wrote changes;
-[Upgrading to 3.0](docs/upgrading.md#upgrading-to-30) says what is new.
+Being built on `release/3.0`, for the next major version. It adds three entry points (`flowinger/ui`,
+`flowinger/layout`, `flowinger/devtools`) and an example, and changes one thing an app on 2.x may notice: `MiniMap`
+takes React Flow's defaults. [Upgrading to 3.0](docs/upgrading.md#upgrading-to-30) says what to do.
+
+### Breaking
+
+- **`MiniMap` takes React Flow 13's defaults**, as `<ReactFlow>` took React Flow's in 1.0: it is pinned
+  **bottom right** (it sat where you put it), it does **not pan** the view unless `pannable` (it did), and the wheel
+  over it, with `zoomable`, zooms with **`zoomStep` 1** (it was 10, which React Flow 12 had and 13.0.3 does not).
+  `position={null}` leaves it where you put it. And a press on a minimap that does not pan no longer pans the canvas
+  under it.
 
 ### Added
 

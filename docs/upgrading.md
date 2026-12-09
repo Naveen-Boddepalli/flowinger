@@ -8,8 +8,23 @@ docs are on the site under [`/v1/`](https://naveen-boddepalli.github.io/flowinge
 
 *3.0 is being built on `release/3.0`; this section grows with it.*
 
-So far 3.0 only adds: nothing an app on 2.x wrote means anything different, and the core and the whole canvas are
-the same size. What it adds comes in entry points of their own, which an app that does not import them never loads:
+3.0 changes one thing an app on 2.x may notice, `MiniMap`'s defaults, and adds three entry points. The core and the
+whole canvas are the same size.
+
+### In short
+
+| If your app… | In 3.0 | To upgrade |
+|---|---|---|
+| renders `<MiniMap />` without a `position` | it is pinned to the canvas's **bottom right**, as in React Flow (it sat where you put it) | nothing, to have React Flow's; `position={null}` to keep it where it is, in a sidebar say |
+| lets people click or drag the minimap to move the view, without saying `pannable` | the minimap **does not pan** unless `pannable`, as in React Flow (it did) | add `pannable` (it works on 2.x too) |
+| renders `<MiniMap zoomable />` without a `zoomStep` | a wheel tick over it zooms **a tenth as far**: `zoomStep` is 1, as in React Flow 13 (it was 10) | pass `zoomStep={10}` for 2.x's |
+
+`pannable` and `zoomStep` mean the same in 2.x, so you can set them before you upgrade. `position={null}` is new in
+3.0 (2.x's types take no `null`); in 2.x, leaving `position` out already keeps the minimap where you put it.
+
+### What is new
+
+What 3.0 adds comes in entry points of their own, which an app that does not import them never loads:
 
 | Import | What it is |
 |---|---|

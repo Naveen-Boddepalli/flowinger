@@ -213,7 +213,7 @@ describe("MiniMap's inversePan", () => {
   }
   /** Where the view's centre is, in graph units, after a press at one graph point and a drag to another. */
   function centreAfterDrag(inverse: boolean) {
-    const { container } = draw(<MiniMap inversePan={inverse} />);
+    const { container } = draw(<MiniMap pannable inversePan={inverse} />);
     const svg = overview(container);
     const a = screenOf(svg, 50, 20);
     const b = screenOf(svg, 350, 120);
@@ -226,7 +226,7 @@ describe("MiniMap's inversePan", () => {
     return { cx: (400 - x) / z, cy: (300 - y) / z };
   }
 
-  it('by default puts the centre of the view where the pointer is', () => {
+  it('panning, by default puts the centre of the view where the pointer is', () => {
     const c = centreAfterDrag(false);
     expect(c.cx).toBeCloseTo(350, 0);
     expect(c.cy).toBeCloseTo(120, 0);
