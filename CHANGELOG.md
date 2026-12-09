@@ -25,6 +25,11 @@ Being built on `release/3.0`, for the next major version.
   two new ones, `--flowinger-success` and `--flowinger-error`. Renders on the server; animations stop under
   `prefers-reduced-motion`. A separate entry point: the core and the whole canvas are unchanged, and the whole kit
   adds 4.1 kB gzipped to an app. [The UI kit](docs/ui.md).
+- **Automatic layout, `flowinger/layout`**, with no dependency: `layeredLayout` for directed graphs (cycles, long
+  edges, late inputs and sub-flows handled; 1,500 nodes in about 90 ms), `treeLayout` for trees (and graphs that
+  are nearly trees), both in four directions and reading measured sizes, and `useAutoLayout`, which lays out once
+  nodes are measured and when the graph's structure changes, but not when a node is moved by hand. Takes dagre or
+  ELK as `algorithm` too. 2.4 kB gzipped added to an app. [Automatic layout](docs/layout.md).
 
 ### Fixed
 

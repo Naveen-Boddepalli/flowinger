@@ -71,6 +71,7 @@ export default defineConfig({
             { label: 'Components and hooks', link: '/docs/components/' },
             { label: 'Features', link: '/docs/features/' },
             { label: 'The "pro" modules', link: '/docs/pro/' },
+            { label: 'Automatic layout', link: '/docs/layout/' },
             { label: 'The UI kit', link: '/docs/ui/' },
             { label: 'Theming', link: '/docs/theming/' },
             { label: 'Server rendering', link: '/docs/server-rendering/' },

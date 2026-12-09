@@ -1,7 +1,10 @@
 # Lay out a DAG in React with dagre (or ELK, or d3-hierarchy)
 
-[← Documentation](../README.md) · Flowinger draws a graph where you tell it to; it does not decide where the
-nodes go. For a directed acyclic graph — a pipeline, a build graph, a query plan — a layout library works the
+[← Documentation](../README.md) · From 3.0, Flowinger has a layout of its own: [`flowinger/layout`](../layout.md)
+(`layeredLayout`, `treeLayout`, `useAutoLayout`), with no dependency. It covers most graphs; this guide is for when
+you want dagre's or ELK's exact output or options, and each of them drops into `useAutoLayout` as `algorithm`.
+
+The canvas draws a graph where you tell it to. For a directed acyclic graph — a pipeline, a build graph, a query plan — a layout library works the
 positions out and Flowinger draws them. The whole app, with all three libraries behind one switch, is
 [`examples/layouts`](../../examples/layouts).
 
