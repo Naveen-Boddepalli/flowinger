@@ -2,14 +2,14 @@
 
 [← Documentation](README.md) · Ready-made nodes, edges and panels for a node editor: a card to draw nodes in, handles
 with labels, a run-status ring, a database table, an edge with a delete button, an edge that shows data, a zoom
-slider and node search. Free and MIT-licensed, like the rest.
+slider, node search, and a palette to drag new nodes from. Free and MIT-licensed, like the rest.
 
 ```ts
 import {
   BaseNode, BaseNodeHeader, BaseNodeHeaderTitle, BaseNodeContent, BaseNodeFooter,
   LabeledHandle, NodeStatusIndicator, PlaceholderNode, DatabaseSchemaNode,
   ButtonEdge, EdgeButton, DataEdge, AnimatedSvgEdge,
-  ZoomSlider, NodeSearch,
+  ZoomSlider, NodeSearch, NodePalette,
 } from 'flowinger/ui';
 ```
 
@@ -17,7 +17,7 @@ import {
   so a theme that styles the canvas styles the kit, and `colorMode="light"` reaches it. Each component also has a
   `flowinger-ui-*` class and takes `className` and `style`, for your own CSS.
 - **A separate entry point.** The core and the whole canvas are the same size with it in the package as without;
-  importing all of it adds about 4 kB gzipped.
+  importing all of it adds about 5 kB gzipped.
 - **Renders on the server.** Animations are CSS (`prefers-reduced-motion` stops them) or SVG, nothing waits for
   an effect.
 
@@ -175,6 +175,38 @@ A shape travelling along the edge from source to target. `data.duration` (second
 `data.shape` (`'circle'`, `'square'` or `'diamond'`), `data.size` (default 10) and `data.color` (default
 `--flowinger-selected`). With `prefers-reduced-motion` the shape stays still, halfway along. For a dashed line that
 moves, the core's `animated: true` is still the cheaper choice.
+
+## Adding nodes
+
+### `NodePalette`
+
+A palette of node kinds to add to the canvas. Drag one onto the canvas and the node lands centred under the
+pointer; click it, or press Enter on it, and the node lands in the middle of the view (each one a step further down
+and right, so they do not stack). Escape lets go of a drag, and a drop outside the canvas adds nothing.
+
+```tsx
+<FlowingerProvider>
+  <NodePalette
+    items={[
+      { type: 'task', label: 'Task' },
+      { type: 'decision', label: 'Decision', node: { width: 120, height: 80 } },
+      { type: 'note', label: 'Note', data: { text: '' } },
+    ]}
+  />
+  <ReactFlow nodes={nodes} onNodesChange={onNodesChange} nodeTypes={nodeTypes} />
+</FlowingerProvider>
+```
+
+It runs on pointer events, not HTML drag and drop — so **a finger drags as a mouse does**, which React Flow's
+drag-and-drop example cannot (HTML drag and drop does not fire on touch screens), and **it works from the
+keyboard**. Put it beside the canvas inside the same `FlowingerProvider`, or inside the canvas in a `Panel`.
+
+| | |
+|---|---|
+| `items` | `{ type, label, data?, node?, icon? }` each. `data` is the new node's data (default `{ label }` when the label is text); `node` any other fields (`width`, `height`, `style`…), which also give the drop its size to centre on (default 150 × 40) |
+| `onAdd` | `(node, item) => void`: what adding does. Default `addNodes(node)`, which a controlled flow hears as an `add` change. Take it to snapshot for undo, select the new node, or refuse |
+| `getId` | The new node's id. Default its type and a count of the nodes this palette has added (`task-1`, `note-2`), skipping ids already on the canvas |
+| `orientation`, `label` | `'vertical'` (default) or `'horizontal'`; what a screen reader calls it (`'Add a node'`) |
 
 ## Panels
 

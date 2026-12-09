@@ -3,3 +3,4 @@
 export * from './nodes.tsx';
 export * from './edges.tsx';
 export * from './panels.tsx';
+export * from './palette.tsx';
