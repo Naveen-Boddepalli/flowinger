@@ -49,6 +49,12 @@ takes React Flow's defaults. [Upgrading to 3.0](docs/upgrading.md#upgrading-to-3
   nodes are measured and when the graph's structure changes, but not when a node is moved by hand. Takes dagre or
   ELK as `algorithm` too; `animate: true` moves nodes to their new places, and `animateNodes` does it for any change
   of positions (stopping under `prefers-reduced-motion`). 2.4 kB gzipped added to an app. [Automatic layout](docs/layout.md).
+- **Printing, in `flowinger/export`**: `printCanvas(container, options)` prints the whole diagram, wherever the
+  view is, fitted to A4, A3, Letter, Legal or a size of your own, turned to its shape, or spread over
+  `pages: [columns, rows]` as a poster. It prints a copy from a hidden frame, so the canvas is not disturbed.
+  `printDocument` and `printLayout` give you the copy and the arithmetic, for a preview. The export and print now
+  leave out anything with the class `flowinger-no-export`; the dev tools' cards and the eraser's outlines have it.
+  [Printing](docs/pro.md#printing).
 - **A workflow-builder example** ([`examples/workflow`](examples/workflow)) to start an automation or AI-agent editor
   from: a palette, steps with run status, an inspector, a pretend run with data on the edges and a branch, tidy up,
   undo, search, save. The free counterpart of React Flow Pro's workflow-editor template.

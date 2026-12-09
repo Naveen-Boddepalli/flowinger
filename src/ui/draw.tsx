@@ -381,7 +381,7 @@ export function Eraser({ active = true, onErase, onStart, onEnd, className, styl
         <ViewportPortal>
           <svg
             aria-hidden
-            className="flowinger-ui-eraser-hits"
+            className="flowinger-ui-eraser-hits flowinger-no-export"
             style={{ position: 'absolute', overflow: 'visible', width: 1, height: 1, pointerEvents: 'none' }}
           >
             {[...hit.nodes].map((id) => {

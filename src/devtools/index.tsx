@@ -48,7 +48,7 @@ export function NodeInspector({ showData = true }: { showData?: boolean }) {
         return (
           <div
             key={node.id}
-            className="flowinger-devtools-node"
+            className="flowinger-devtools-node flowinger-no-export"
             style={{
               ...box,
               position: 'absolute',

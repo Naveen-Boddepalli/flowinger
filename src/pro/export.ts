@@ -12,7 +12,10 @@ export interface ExportOptions {
   width?: number;
   /** Export height in pixels. See `width`. */
   height?: number;
-  /** Filter callback to exclude elements (e.g. overlays inside nodes). Return true to include. */
+  /**
+   * Which elements to keep: return true to include. Default: all but panels, controls and anything with the class
+   * `flowinger-no-export` (the dev tools' cards and the eraser's outlines have it; give it to an overlay of yours).
+   */
   filter?: (element: HTMLElement | SVGElement) => boolean;
   /**
    * Copy the page's style sheets into the image, so nodes styled by class — not inline — are drawn the way
@@ -73,6 +76,23 @@ function drawnBounds(viewport: HTMLElement): { x: number; y: number; width: numb
   return Number.isFinite(minX) ? { x: minX, y: minY, width: maxX - minX, height: maxY - minY } : null;
 }
 
+/**
+ * What the export and print keep by default: not panels or controls, and not what is marked
+ * `flowinger-no-export` — the dev tools' cards, the eraser's outlines, an overlay of your own.
+ */
+function keepInExport(el: HTMLElement | SVGElement): boolean {
+  return !el.classList.contains('react-flow__panel') && !el.classList.contains('flowinger-controls') && !el.classList.contains('flowinger-no-export');
+}
+
+/** The `--flowinger-*` variables as the container resolves them, as declarations to set on a copy elsewhere. */
+function themeOf(container: HTMLElement): string {
+  const computed = getComputedStyle(container);
+  return THEME_VARIABLES.flatMap((name) => {
+    const value = computed.getPropertyValue(name).trim();
+    return value === '' ? [] : [`${name}: ${value};`];
+  }).join(' ');
+}
+
 /** The page's style rules as text, for the image to carry; sheets a script may not read are left out. */
 function pageStyles(): string {
   let css = '';
@@ -103,7 +123,7 @@ export async function exportCanvasToSvg(
     backgroundColor = 'transparent',
     padding = 20,
     includeStyles = true,
-    filter = (el) => !el.classList.contains('react-flow__panel') && !el.classList.contains('flowinger-controls'),
+    filter = keepInExport,
   } = options;
 
   const viewport = container.querySelector<HTMLElement>('.flowinger-viewport, .react-flow__viewport');
@@ -134,11 +154,7 @@ export async function exportCanvasToSvg(
   });
 
   // The theme is set on an ancestor of the canvas, which the image does not have: carry what it resolves to.
-  const computed = getComputedStyle(container);
-  const theme = THEME_VARIABLES.flatMap((name) => {
-    const value = computed.getPropertyValue(name).trim();
-    return value === '' ? [] : [`${name}: ${value};`];
-  }).join(' ');
+  const theme = themeOf(container);
 
   const html = new XMLSerializer().serializeToString(clone);
   const styles = includeStyles ? `<style><![CDATA[${pageStyles()}]]></style>` : '';
@@ -219,4 +235,208 @@ export function downloadFile(dataUrl: string, filename: string): void {
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
+}
+
+/** Paper sizes in millimetres, portrait. */
+const PAPER = {
+  A4: { width: 210, height: 297 },
+  A3: { width: 297, height: 420 },
+  Letter: { width: 215.9, height: 279.4 },
+  Legal: { width: 215.9, height: 355.6 },
+} as const;
+
+const PX_PER_MM = 96 / 25.4;
+
+export interface PrintOptions {
+  /** `'A4'` (default), `'A3'`, `'Letter'`, `'Legal'`, or `{ width, height }` in millimetres. */
+  paper?: keyof typeof PAPER | { width: number; height: number };
+  /** `'auto'` (default) turns the paper to the diagram's shape. */
+  orientation?: 'auto' | 'portrait' | 'landscape';
+  /** The page's margin, in millimetres. Default 10. */
+  margin?: number;
+  /**
+   * Spread the diagram over pages, `[columns, rows]`, to print it large and tape it together — a poster. Default
+   * `[1, 1]`: one page.
+   */
+  pages?: [number, number];
+  /** Room round the diagram, in pixels of the diagram. Default 20. */
+  padding?: number;
+  /** The printout's title: what the print dialog and a saved PDF are called. Default the page's title. */
+  title?: string;
+  /** Default `'transparent'`: the paper. */
+  backgroundColor?: string;
+  /** As for `exportCanvasToSvg`. */
+  filter?: (element: HTMLElement | SVGElement) => boolean;
+  includeStyles?: boolean;
+}
+
+/** One printed page: what part of the scaled diagram it shows. */
+export interface PrintPage {
+  column: number;
+  row: number;
+  /** The diagram's transform on this page: `translate(x, y) scale(scale)`, in CSS pixels. */
+  x: number;
+  y: number;
+}
+
+export interface PrintLayout {
+  /** The paper, turned, in millimetres. */
+  paper: { width: number; height: number };
+  orientation: 'portrait' | 'landscape';
+  /** The printable area of one page, in CSS pixels. */
+  page: { width: number; height: number };
+  /** How the diagram is scaled to fill the pages, kept in proportion. */
+  scale: number;
+  pages: PrintPage[];
+}
+
+/**
+ * Where a diagram of these bounds goes on paper: the paper turned to it, the scale that fits it to the pages
+ * (in proportion, centred), and what each page shows. What `printCanvas` prints; yours, to preview a printout.
+ */
+export function printLayout(
+  bounds: { x: number; y: number; width: number; height: number },
+  options: Pick<PrintOptions, 'paper' | 'orientation' | 'margin' | 'pages' | 'padding'> = {},
+): PrintLayout {
+  const { paper = 'A4', orientation = 'auto', margin = 10, pages = [1, 1], padding = 20 } = options;
+  const base = typeof paper === 'string' ? PAPER[paper] : paper;
+  const [columns, rows] = [Math.max(1, Math.floor(pages[0])), Math.max(1, Math.floor(pages[1]))];
+  const w = Math.max(1, bounds.width) + padding * 2;
+  const h = Math.max(1, bounds.height) + padding * 2;
+  const wide = Math.max(base.width, base.height);
+  const tall = Math.min(base.width, base.height);
+  const turned =
+    orientation === 'landscape' || (orientation === 'auto' && w / columns > h / rows)
+      ? { width: wide, height: tall }
+      : { width: tall, height: wide };
+  const page = {
+    width: (turned.width - margin * 2) * PX_PER_MM,
+    height: (turned.height - margin * 2) * PX_PER_MM,
+  };
+  const scale = Math.min((page.width * columns) / w, (page.height * rows) / h);
+  // The diagram's top-left on the whole sheet, centred.
+  const left = (page.width * columns - w * scale) / 2 + (padding - bounds.x) * scale;
+  const top = (page.height * rows - h * scale) / 2 + (padding - bounds.y) * scale;
+  const out: PrintPage[] = [];
+  for (let row = 0; row < rows; row++) {
+    for (let column = 0; column < columns; column++) {
+      out.push({ column, row, x: left - column * page.width, y: top - row * page.height });
+    }
+  }
+  return {
+    paper: turned,
+    orientation: turned.width > turned.height ? 'landscape' : 'portrait',
+    page,
+    scale,
+    pages: out,
+  };
+}
+
+const escapeHtml = (text: string) =>
+  text.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+
+/**
+ * The document `printCanvas` prints: the whole diagram (wherever the view is) laid out on paper, a page per
+ * `<section>`. For a print preview of your own, or to print some other way.
+ */
+export function printDocument(container: HTMLElement | null, options: PrintOptions = {}): string {
+  if (!container) throw new Error('flowinger print: container element is null');
+  const {
+    margin = 10,
+    padding = 20,
+    backgroundColor = 'transparent',
+    includeStyles = true,
+    filter = keepInExport,
+  } = options;
+  const viewport = container.querySelector<HTMLElement>('.flowinger-viewport, .react-flow__viewport');
+  if (!viewport) throw new Error('flowinger print: no canvas inside the container');
+
+  const bounds = drawnBounds(viewport) ?? { x: 0, y: 0, width: 1, height: 1 };
+  const layout = printLayout(bounds, { ...options, margin, padding });
+  const clone = viewport.cloneNode(true) as HTMLElement;
+  clone.querySelectorAll<HTMLElement | SVGElement>('*').forEach((el) => {
+    if (!filter(el)) el.remove();
+  });
+  // The view's own pan and zoom come off: each page sets where the diagram is on it.
+  clone.style.transform = 'none';
+  clone.style.pointerEvents = 'none';
+  const html = new XMLSerializer().serializeToString(clone);
+  const { width, height } = layout.page;
+  // As much room as the canvas gave the diagram, or as it reaches: a node sized by its content lays out as it
+  // does on screen, not squeezed to the copy's edge.
+  const room = {
+    width: String(Math.ceil(Math.max(container.clientWidth, bounds.x + bounds.width + padding, 1))),
+    height: String(Math.ceil(Math.max(container.clientHeight, bounds.y + bounds.height + padding, 1))),
+  };
+  const sections = layout.pages
+    .map((p) => {
+      const transform = `translate(${String(p.x)}px, ${String(p.y)}px) scale(${String(layout.scale)})`;
+      return `<section class="flowinger-print-page" data-column="${String(p.column)}" data-row="${String(p.row)}"><div class="flowinger-print-diagram" style="width: ${room.width}px; height: ${room.height}px; transform: ${transform}">${html}</div></section>`;
+    })
+    .join('\n');
+  const title = escapeHtml(options.title ?? document.title);
+  const styles = includeStyles ? pageStyles().replaceAll('</style', '<\\/style') : '';
+  return `<!doctype html>
+<html><head><meta charset="utf-8"><title>${title}</title>
+<style>${styles}</style>
+<style>
+  @page { size: ${String(layout.paper.width)}mm ${String(layout.paper.height)}mm; margin: ${String(margin)}mm; }
+  html, body { margin: 0; padding: 0; background: ${backgroundColor}; }
+  body { ${themeOf(container)} -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .flowinger-print-page { position: relative; overflow: hidden; width: ${String(width)}px; height: ${String(height)}px;
+    break-after: page; page-break-after: always; }
+  .flowinger-print-page:last-child { break-after: auto; page-break-after: auto; }
+  .flowinger-print-diagram { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+</style></head>
+<body>${sections}</body></html>`;
+}
+
+/**
+ * Prints the whole diagram — not just what is in view — fitted to the paper, or spread over `pages` as a poster.
+ * Opens the browser's print dialog (where it can also be saved as a PDF) on a copy, so the canvas is not
+ * disturbed; resolves when the dialog closes.
+ *
+ * ```ts
+ * await printCanvas(wrapperEl, { paper: 'A4', title: 'Order pipeline' });
+ * await printCanvas(wrapperEl, { paper: 'A4', pages: [2, 2] }); // a poster on four sheets
+ * ```
+ *
+ * As for the export, a copy of the page's DOM is printed: style sheets come with it, and the theme set on an
+ * ancestor of the canvas.
+ */
+export async function printCanvas(container: HTMLElement | null, options: PrintOptions = {}): Promise<void> {
+  const doc = printDocument(container, options);
+  const frame = document.createElement('iframe');
+  frame.setAttribute('aria-hidden', 'true');
+  frame.tabIndex = -1;
+  frame.style.cssText = 'position: fixed; right: 0; bottom: 0; width: 0; height: 0; border: 0; visibility: hidden;';
+  document.body.appendChild(frame);
+  try {
+    const win = frame.contentWindow;
+    const target = frame.contentDocument;
+    if (!win || !target) throw new Error('flowinger print: the browser gave no frame to print from');
+    target.open();
+    target.write(doc);
+    target.close();
+    // Whatever the copy loads — a web font, an image — before it is printed.
+    await Promise.race([
+      Promise.all([
+        target.fonts?.ready,
+        ...Array.from(target.images, (img) =>
+          img.complete
+            ? null
+            : new Promise((done) => {
+                img.addEventListener('load', done);
+                img.addEventListener('error', done);
+              }),
+        ),
+      ]),
+      new Promise((done) => setTimeout(done, 2000)),
+    ]);
+    win.focus();
+    win.print();
+  } finally {
+    // print() returns once the dialog is closed; some browsers return at once and print what is there.
+    setTimeout(() => frame.remove(), 1000);
+  }
 }
