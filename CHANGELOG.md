@@ -32,6 +32,9 @@ Being built on `release/3.0`, for the next major version.
   are nearly trees), both in four directions and reading measured sizes, and `useAutoLayout`, which lays out once
   nodes are measured and when the graph's structure changes, but not when a node is moved by hand. Takes dagre or
   ELK as `algorithm` too. 2.4 kB gzipped added to an app. [Automatic layout](docs/layout.md).
+- **A workflow-builder example** ([`examples/workflow`](examples/workflow)) to start an automation or AI-agent editor
+  from: a palette, steps with run status, an inspector, a pretend run with data on the edges and a branch, tidy up,
+  undo, search, save. The free counterpart of React Flow Pro's workflow-editor template.
 
 ### Fixed
 
