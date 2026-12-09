@@ -16,7 +16,11 @@ const baseNodeStyle: CSSProperties = {
   position: 'relative',
   minWidth: 150,
   borderRadius: radius,
-  border: `1px solid ${color.border}`,
+  // Longhands, not `border`: selecting changes only the colour, and React warns when a shorthand and one of its
+  // longhands meet across renders.
+  borderWidth: 1,
+  borderStyle: 'solid',
+  borderColor: color.border,
   background: color.surface,
   color: color.text,
   fontSize: 13,
@@ -267,7 +271,7 @@ export function NodeStatusIndicator({
           alignItems: 'center',
           justifyContent: 'center',
           borderRadius: radius,
-          background: 'rgba(15, 23, 42, 0.45)',
+          background: color.mask,
           pointerEvents: 'none',
         }}
       >

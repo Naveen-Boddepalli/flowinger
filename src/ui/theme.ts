@@ -13,6 +13,8 @@ export const color = {
   dim: 'var(--flowinger-text-dim, #94a3b8)',
   selected: 'var(--flowinger-selected, #38bdf8)',
   edge: 'var(--flowinger-edge, #64748b)',
+  /** What dims a node under `NodeStatusIndicator`'s overlay: the minimap's mask, which `colorMode="light"` lightens. */
+  mask: 'var(--flowinger-mask, rgba(15, 23, 42, 0.6))',
   success: 'var(--flowinger-success, #22c55e)',
   error: 'var(--flowinger-error, #ef4444)',
 } as const;

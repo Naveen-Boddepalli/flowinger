@@ -87,7 +87,7 @@ Wraps a node to show what it is doing — a step of a workflow running, done or 
 | `labels` | What a screen reader is told for each status: `{ loading: 'Running', success: 'Done', error: 'Failed' }` by default |
 
 The outline and spinner are drawn round the children and never change their size, so edges stay put. `success` and
-`error` read `--flowinger-success` and `--flowinger-error`. While loading, the wrapper is `aria-busy`.
+`error` read `--flowinger-success` and `--flowinger-error`; the overlay dims with `--flowinger-mask`, as the minimap does. While loading, the wrapper is `aria-busy`.
 
 ### `PlaceholderNode`
 

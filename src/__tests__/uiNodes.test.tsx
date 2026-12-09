@@ -48,6 +48,7 @@ describe('flowinger/ui: BaseNode', () => {
     expect(card).toHaveClass('flowinger-ui-node');
     expect(card).not.toHaveClass('selected');
     expect(card.style.boxShadow).toBe('');
+    expect(card.style.borderColor).toContain('--flowinger-border');
 
     view.rerender(canvas([node('card', {}, { selected: true })], { card: Card }));
     expect(screen.getByTestId('card')).toHaveClass('selected');
