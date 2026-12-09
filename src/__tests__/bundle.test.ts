@@ -103,6 +103,13 @@ describe('what a consumer bundles', () => {
     expect(code).not.toContain('react-flow__edge-textwrapper');
   }, 60_000);
 
+  it("drops what development says about 3.0 from a production build that imports <MiniMap>", async () => {
+    const { code } = await consumer([...FULL, 'MiniMap']);
+    expect(code).toContain('flowinger-minimap'); // the minimap is there…
+    expect(code).not.toContain('Upgrading to 3.0'); // …and what it says in development is not
+    expect(code).not.toContain('pinned to the canvas');
+  }, 60_000);
+
   it('does not carry the canvas for a hook that does not need it', async () => {
     const { code, gzip } = await consumer(['useKeyPress']);
     expect(code).not.toContain('react-flow__viewport');
