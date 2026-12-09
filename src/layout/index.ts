@@ -5,3 +5,4 @@ export type { LayoutDirection, LayoutOptions } from './common.ts';
 export { layeredLayout, type LayeredLayoutOptions } from './layered.ts';
 export { treeLayout } from './tree.ts';
 export { useAutoLayout, type UseAutoLayoutOptions } from './useAutoLayout.ts';
+export { animateNodes, type AnimateNodesOptions } from './animate.ts';

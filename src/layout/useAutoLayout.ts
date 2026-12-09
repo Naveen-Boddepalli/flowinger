@@ -4,6 +4,7 @@ import type { FlowingerState } from '../store.ts';
 import type { Edge, FitViewOptions, Node } from '../types.ts';
 import { layeredLayout, type LayeredLayoutOptions } from './layered.ts';
 import { treeLayout } from './tree.ts';
+import { animateNodes } from './animate.ts';
 
 export interface UseAutoLayoutOptions extends LayeredLayoutOptions {
   /** `'layered'` (default), `'tree'`, or a layout of your own — dagre, ELK — with the same signature. */
@@ -12,6 +13,11 @@ export interface UseAutoLayoutOptions extends LayeredLayoutOptions {
   fitView?: boolean | FitViewOptions;
   /** `false` stops laying out on its own; `runLayout()` still works. Default `true`. */
   enabled?: boolean;
+  /**
+   * Move the nodes to their new places rather than jump: `true` for 300 ms, or a duration in ms. The first layout,
+   * from where nodes were before they were measured, always jumps. Default `false`.
+   */
+  animate?: boolean | number;
 }
 
 /**
@@ -53,6 +59,7 @@ export function useAutoLayout(options: UseAutoLayoutOptions = {}): { runLayout: 
   const latest = useRef(options);
   latest.current = options;
   const last = useRef<string | null>(null);
+  const laidOnce = useRef(false);
 
   const runLayout = useCallback(() => {
     const opts = latest.current;
@@ -65,12 +72,20 @@ export function useAutoLayout(options: UseAutoLayoutOptions = {}): { runLayout: 
         : algorithm === 'tree'
           ? treeLayout(nodes, edges, opts)
           : layeredLayout(nodes, edges, opts);
-    flow.setNodes(laid);
     const fit = opts.fitView ?? true;
-    if (fit !== false && typeof requestAnimationFrame !== 'undefined') {
+    const fitNow = () => {
       // After the new positions have been drawn, so the fit is to them.
-      requestAnimationFrame(() => void flow.fitView(fit === true ? undefined : fit));
+      if (fit !== false && typeof requestAnimationFrame !== 'undefined') {
+        requestAnimationFrame(() => void flow.fitView(fit === true ? undefined : fit));
+      }
+    };
+    const duration = opts.animate === true ? 300 : typeof opts.animate === 'number' ? opts.animate : 0;
+    if (duration > 0 && laidOnce.current) void animateNodes(flow, laid, { duration }).then(fitNow);
+    else {
+      flow.setNodes(laid);
+      fitNow();
     }
+    laidOnce.current = true;
   }, [flow]);
 
   const enabled = options.enabled ?? true;

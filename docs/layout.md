@@ -5,7 +5,7 @@ pipelines and dependency maps, a tree layout for org charts and file trees, and 
 itself. No dependency, 2.4 kB gzipped.
 
 ```ts
-import { layeredLayout, treeLayout, useAutoLayout } from 'flowinger/layout';
+import { layeredLayout, treeLayout, useAutoLayout, animateNodes } from 'flowinger/layout';
 ```
 
 Both layouts take the canvas's own nodes and edges and return the nodes, moved — so they drop into a controlled flow:
@@ -78,12 +78,28 @@ It goes inside the canvas (or a `FlowingerProvider`), with a flow that can be ch
 | `algorithm` | `'layered'` (default), `'tree'`, or a layout of your own — `(nodes, edges) => nodes` — such as dagre or ELK wrapped to that shape (the [layouts example](../examples/layouts) has both) |
 | `fitView` | Fit the view after each layout: `true` (default), `false`, or `fitView` options |
 | `enabled` | `false` stops it laying out on its own. Default `true` |
+| `animate` | Move the nodes to their new places instead of jumping: `true` (300 ms) or a duration in ms. The first layout, from before the nodes were measured, always jumps. Default `false` |
 
 It returns `{ runLayout }`, to lay out on demand — a "Tidy up" button. With `enabled: false`, that is the only way it
 runs.
 
 The key it watches is rebuilt on each change to the graph, a pass over every node and edge. That is nothing for an
 editor's graph; for one of tens of thousands of nodes, use `enabled: false` and call `runLayout()` when you mean to.
+
+## `animateNodes(flow, nodes, options?)`
+
+Moves the canvas's nodes to where `nodes` puts them over `duration` (default 300 ms; `easing` takes `t` from 0 to 1),
+then sets `nodes` exactly — for a new layout, a branch folded, anything that moves many nodes at once and would jump.
+It resolves when they arrive.
+
+```ts
+const flow = useReactFlow();
+await animateNodes(flow, treeLayout(flow.getNodes(), flow.getEdges()));
+```
+
+Each frame is a `setNodes`, so a controlled flow hears every step, and an undo snapshot taken before it goes back to
+where the nodes started. Starting another animation on the same canvas stops this one where it is. With
+`prefers-reduced-motion`, and on the server, it jumps.
 
 ## When to reach for dagre or ELK instead
 
