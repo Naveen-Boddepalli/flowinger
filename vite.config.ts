@@ -25,6 +25,7 @@ export default defineConfig({
         'pro/tree': resolve(import.meta.dirname, 'src/pro/tree.ts'),
         'pro/index': resolve(import.meta.dirname, 'src/pro/index.ts'),
         'ui/index': resolve(import.meta.dirname, 'src/ui/index.ts'),
+        'layout/index': resolve(import.meta.dirname, 'src/layout/index.ts'),
       },
       name: 'Flowinger',
       // ES modules only, as React Flow 13 ships: Node's `require` loads them (20.19+, 22.12+).
