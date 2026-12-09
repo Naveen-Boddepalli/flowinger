@@ -33,11 +33,13 @@ takes React Flow's defaults. [Upgrading to 3.0](docs/upgrading.md#upgrading-to-3
   `ZoomSlider` and `NodeSearch` (a combobox; choosing a node moves the view to it and selects it as a click would).
   `NodePalette`: drag a node kind onto the canvas, or click it or press Enter, to add one — on pointer events, so it
   works with a finger and from the keyboard, where HTML drag and drop does neither. `LassoSelection`: draw round the
-  nodes to select, wholly inside or (`partial`) touched, Shift to add.
+  nodes to select, wholly inside or (`partial`) touched, Shift to add. Whiteboard tools: `FreehandDraw` makes each
+  stroke a `FreehandNode` (moved, resized and undone as nodes are), and `Eraser` deletes what a stroke rubs over,
+  edges hit along their curve, through `deleteElements` so the delete callbacks run.
   No stylesheet and no Tailwind: styled inline from the `--flowinger-*` variables, so `colorMode="light"` reaches it;
   two new ones, `--flowinger-success` and `--flowinger-error`. Renders on the server; animations stop under
   `prefers-reduced-motion`. A separate entry point: the core and the whole canvas are unchanged, and the whole kit
-  adds 5.9 kB gzipped to an app. [The UI kit](docs/ui.md).
+  adds 7.7 kB gzipped to an app. [The UI kit](docs/ui.md).
 - **Dev tools, `flowinger/devtools`**: `DevTools`, a panel that turns on `ViewportLogger` (pan and zoom),
   `NodeInspector` (a card under each node: id, type, position, size, state, data) and `ChangeLogger` (the latest
   changes handed `onNodesChange` / `onEdgesChange`). Its own entry point, 1.8 kB gzipped. [Dev tools](docs/devtools.md).

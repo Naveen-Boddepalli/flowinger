@@ -17,7 +17,7 @@ import {
   so a theme that styles the canvas styles the kit, and `colorMode="light"` reaches it. Each component also has a
   `flowinger-ui-*` class and takes `className` and `style`, for your own CSS.
 - **A separate entry point.** The core and the whole canvas are the same size with it in the package as without;
-  importing all of it adds about 6 kB gzipped.
+  importing all of it adds about 8 kB gzipped.
 - **Renders on the server.** Animations are CSS (`prefers-reduced-motion` stops them) or SVG, nothing waits for
   an effect.
 
@@ -237,6 +237,49 @@ begins adds to the selection. Escape drops a lasso being drawn.
 | `partial` | `false` (default): a node is taken when it is wholly inside. `true`: when any of it is (a corner or its centre) |
 | `onSelect` | `(nodes, additive) => void`: what a finished lasso does with what it caught, instead of selecting it |
 | `onStart`, `onEnd` | As a lasso begins and ends (also when Escape drops it), e.g. to turn the tool off after one use |
+
+## Drawing
+
+Whiteboard tools. Like `LassoSelection`, each goes inside the canvas and, while `active`, takes the pointer (a mouse,
+a pen or a finger) instead of panning, so give them a toolbar:
+
+```tsx
+const [tool, setTool] = useState<'select' | 'pen' | 'eraser'>('select');
+
+<ReactFlow nodeTypes={{ freehand: FreehandNode }} …>
+  <FreehandDraw active={tool === 'pen'} color="#f97316" />
+  <Eraser active={tool === 'eraser'} />
+</ReactFlow>
+```
+
+### `FreehandDraw` and `FreehandNode`
+
+Each stroke becomes a node of type `'freehand'`, sized to the stroke, so it moves, selects, resizes, copies, undoes
+and saves as any node does. `FreehandNode` draws it, smoothed, and stretches it when the node is resized, keeping
+the line's width. The stroke is as thick in the graph as it looked when drawn, whatever the zoom.
+
+| Prop | |
+|---|---|
+| `color`, `size` | The stroke's colour (default the text colour) and width in screen pixels as drawn (default 3) |
+| `type` | The node type a stroke becomes. Default `'freehand'` |
+| `onAdd` | `(node) => void`: what a finished stroke does with its node. Default `addNodes(node)`; take it to snapshot for undo first |
+| `getId` | The new node's id. Default `freehand-1`, `freehand-2`…, skipping ids already taken |
+| `onStart`, `onEnd` | As a stroke begins and ends |
+
+A freehand node's `data` is `{ points, color, size, initialSize }`: the points relative to the node's top-left at
+`initialSize`. `strokePath(points)` is the smoothing, for drawing strokes of your own.
+
+### `Eraser`
+
+Rub over nodes and edges; what the stroke touches is outlined as you go and deleted when you let go, through
+`deleteElements`, as the Delete key would. So `onBeforeDelete` can refuse, `onDelete` hears it, a node with
+`deletable: false` stays, and a node's edges go with it. Edges are hit along the curve drawn, not the straight line
+between their ends. A tap erases what is under it.
+
+| Prop | |
+|---|---|
+| `onErase` | `({ nodes, edges }) => void`: what a finished stroke does with what it touched, instead of deleting it |
+| `onStart`, `onEnd` | As a stroke begins and ends |
 
 ## Panels
 
