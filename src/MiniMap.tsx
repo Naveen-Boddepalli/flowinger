@@ -10,6 +10,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from 'react';
 import { useFlowingerStore, useViewport } from './context.ts';
+import { warnAboutMiniMapPan, warnAboutMiniMapPosition, warnAboutMiniMapZoomStep } from './devWarnings.ts';
 import { Panel, type PanelPosition } from './Panel.tsx';
 import { capturePointer, releasePointer } from './pointer.ts';
 import type { PassThroughHtml } from './attributes.ts';
@@ -150,10 +151,10 @@ export const MiniMap = /*#__PURE__*/ memo(function MiniMap({
   maskStrokeWidth = 1,
   bgColor,
   position,
-  pannable = true,
+  pannable: pannableGiven,
   inversePan,
   zoomable = false,
-  zoomStep = 10,
+  zoomStep: zoomStepGiven,
   offsetScale,
   nodeComponent: NodeComponent,
   onNodeClick,
@@ -162,7 +163,19 @@ export const MiniMap = /*#__PURE__*/ memo(function MiniMap({
   style,
   ...rest
 }: MiniMapProps) {
+  // Left out, these are what 3.0 changes; development says so (see below), so it needs to know they were.
+  const pannable = pannableGiven ?? true;
+  const zoomStep = zoomStepGiven ?? 10;
   const store = useFlowingerStore();
+  // What a minimap is given when it mounts is what it is judged by, as for the canvas's warnings. The condition is
+  // a constant to a production bundle, which then drops the checks and the messages behind them.
+  useEffect(() => {
+    if (process.env.NODE_ENV !== 'production') {
+      if (position === undefined) warnAboutMiniMapPosition();
+      if (zoomable && zoomStepGiven === undefined) warnAboutMiniMapZoomStep();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   // Positions, sizes, node lists and the pane's size all arrive as geometry
   // changes; the viewport is its own subscription.
   useSyncExternalStore(store.subscribeGeometry, store.getGeometryVersion, store.getGeometryVersion);
@@ -260,6 +273,7 @@ export const MiniMap = /*#__PURE__*/ memo(function MiniMap({
     if (e.button !== 0) return;
     press.current = { x: e.clientX, y: e.clientY };
     if (!pannable) return;
+    if (process.env.NODE_ENV !== 'production' && pannableGiven === undefined) warnAboutMiniMapPan();
     // The overview may sit inside the canvas: this press is not a pan, a drag or a pane click.
     e.stopPropagation();
     e.preventDefault();

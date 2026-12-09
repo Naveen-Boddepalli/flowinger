@@ -8,7 +8,21 @@ API; each change that did is listed under **Changed**.
 The design notes behind each release — what was measured, what was tried and dropped — are in
 [`plan.md`](plan.md).
 
-## [Unreleased]
+## [2.3.0] - Unreleased
+
+**The bridge to 3.0**, whose one breaking change is `MiniMap` taking React Flow 13's defaults. What it will change is
+said in development, once a page each, ending with *See "Upgrading to 3.0"*. Nothing an app sees changes, and nothing
+reaches a production build.
+
+### Added
+
+- **What 3.0 changes, said in development**, once a page each, as 1.1 did for 2.0 and as the stability page promises
+  of the release before a major one. Each message ends with *See "Upgrading to 3.0"* and the guide's address. They
+  are: a `<MiniMap>` without `position` (pinned to the canvas's bottom right in 3.0; to keep it where it is, nothing
+  is needed on 2.x, and 3.0 takes `position={null}`); a `<MiniMap>` pressed to pan without `pannable` (3.0 pans only
+  when it is set; add `pannable`, which 2.x takes too); and a `<MiniMap zoomable>` without `zoomStep` (1 in 3.0, so a
+  wheel tick zooms a tenth as far; pass `zoomStep={10}`). A production build drops the checks and the messages, and
+  the core and the whole canvas, which do not import `MiniMap`, are the same size.
 
 ### Changed
 
@@ -874,7 +888,7 @@ First release.
   features, about 23 kB with all of them.
 - Server rendering and hydration on React 18 and 19.
 
-[Unreleased]: https://github.com/Naveen-Boddepalli/flowinger/compare/v2.2.0...HEAD
+[2.3.0]: https://github.com/Naveen-Boddepalli/flowinger/compare/v2.2.0...HEAD
 [2.2.0]: https://github.com/Naveen-Boddepalli/flowinger/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/Naveen-Boddepalli/flowinger/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/Naveen-Boddepalli/flowinger/compare/v1.2.1...v2.0.0

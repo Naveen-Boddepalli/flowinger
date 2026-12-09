@@ -123,3 +123,46 @@ export function warnAboutIgnoredProps(props: FlowingerProps, features: readonly 
     );
   }
 }
+
+// What 3.0 changes, said in development — once a page each — by the release before it, as 1.1 did for 2.0 and as
+// the stability page promises. The callers check `process.env.NODE_ENV`, so a production build drops these and the
+// strings with them.
+const UPGRADING_TO_3 = 'https://naveen-boddepalli.github.io/flowinger/docs/upgrading/#upgrading-to-30';
+const told = new Set<string>();
+function tellOnce(key: string, message: string): void {
+  if (told.has(key)) return;
+  told.add(key);
+  console.warn(`flowinger: ${message} See "Upgrading to 3.0": ${UPGRADING_TO_3}`);
+}
+
+/** For tests: forget which of the 3.0 warnings were given. */
+export function resetUpgradeWarnings(): void {
+  told.clear();
+}
+
+/** A `<MiniMap>` without `position`: where it is put now, pinned bottom right in 3.0. */
+export function warnAboutMiniMapPosition(): void {
+  tellOnce(
+    'minimap-position',
+    "in 3.0 a <MiniMap> without `position` is pinned to the canvas's bottom right, as in React Flow 13; now it " +
+      'sits where you put it. To keep it there, nothing is needed on 2.x, and on 3.0 pass position={null}.',
+  );
+}
+
+/** A `<MiniMap>` pressed to pan without `pannable`: it pans by default now, and only when asked in 3.0. */
+export function warnAboutMiniMapPan(): void {
+  tellOnce(
+    'minimap-pan',
+    'in 3.0 a <MiniMap> pans the view only when `pannable` is set, as in React Flow 13; this one was just ' +
+      'pressed to pan without it. Add `pannable`, which 2.x takes too, to keep it panning.',
+  );
+}
+
+/** A `<MiniMap zoomable>` without `zoomStep`: 10 now, React Flow 13's 1 in 3.0. */
+export function warnAboutMiniMapZoomStep(): void {
+  tellOnce(
+    'minimap-zoom-step',
+    "in 3.0 a zoomable <MiniMap> takes React Flow 13's zoomStep of 1, so a wheel tick over it zooms a tenth as " +
+      'far as it does now (10). Pass zoomStep={10}, which 2.x takes too, to keep how far it zooms.',
+  );
+}
