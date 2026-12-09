@@ -10,7 +10,9 @@ The design notes behind each release — what was measured, what was tried and d
 
 ## [Unreleased]
 
-Being built on `release/3.0`, for the next major version.
+Being built on `release/3.0`, for the next major version. So far it only adds — three new entry points
+(`flowinger/ui`, `flowinger/layout`, `flowinger/devtools`) and an example — and nothing an app on 2.x wrote changes;
+[Upgrading to 3.0](docs/upgrading.md#upgrading-to-30) says what is new.
 
 ### Added
 

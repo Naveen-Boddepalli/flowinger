@@ -1,8 +1,27 @@
 # Upgrading
 
-What changed in each major version, and how to upgrade: [to 2.0](#upgrading-to-20) from 1.x, and
-[to 1.0](#upgrading-to-10) from `0.x`. What a major version covers is on [its own page](stability.md), and the 1.x
+What changed in each major version, and how to upgrade: [to 3.0](#upgrading-to-30) from 2.x,
+[to 2.0](#upgrading-to-20) from 1.x, and [to 1.0](#upgrading-to-10) from `0.x`. What a major version covers is on [its own page](stability.md), and the 1.x
 docs are on the site under [`/v1/`](https://naveen-boddepalli.github.io/flowinger/v1/).
+
+## Upgrading to 3.0
+
+*3.0 is being built on `release/3.0`; this section grows with it.*
+
+So far 3.0 only adds: nothing an app on 2.x wrote means anything different, and the core and the whole canvas are
+the same size. What it adds comes in entry points of their own, which an app that does not import them never loads:
+
+| Import | What it is |
+|---|---|
+| [`flowinger/ui`](ui.md) | Ready-made nodes, edges and panels — `BaseNode`, `NodeStatusIndicator`, `ButtonEdge`, `DataEdge`, `ZoomSlider`, `NodeSearch`, `NodePalette`, `LassoSelection` and more. About 6 kB gzipped |
+| [`flowinger/layout`](layout.md) | `layeredLayout`, `treeLayout`, `useAutoLayout` and `animateNodes`, with no dependency. 2.4 kB |
+| [`flowinger/devtools`](devtools.md) | `DevTools`: the viewport, a card per node, a log of every change. 1.8 kB, for development |
+
+If you lay out with dagre today, `flowinger/layout` can take its place, or keep it: `useAutoLayout({ algorithm })`
+takes dagre or ELK as well. If you copied React Flow's UI components into your project, the kit has components of
+the same names; check each one's props in [the UI kit](ui.md) before swapping it in.
+
+The new [workflow-builder example](../examples/workflow) puts the three together.
 
 ## Upgrading to 2.0
 
