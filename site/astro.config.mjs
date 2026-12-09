@@ -73,6 +73,7 @@ export default defineConfig({
             { label: 'The "pro" modules', link: '/docs/pro/' },
             { label: 'Automatic layout', link: '/docs/layout/' },
             { label: 'The UI kit', link: '/docs/ui/' },
+            { label: 'Dev tools', link: '/docs/devtools/' },
             { label: 'Theming', link: '/docs/theming/' },
             { label: 'Server rendering', link: '/docs/server-rendering/' },
             { label: 'Accessibility', link: '/docs/accessibility/' },

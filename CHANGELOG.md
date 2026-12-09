@@ -28,6 +28,9 @@ Being built on `release/3.0`, for the next major version.
   two new ones, `--flowinger-success` and `--flowinger-error`. Renders on the server; animations stop under
   `prefers-reduced-motion`. A separate entry point: the core and the whole canvas are unchanged, and the whole kit
   adds 5.9 kB gzipped to an app. [The UI kit](docs/ui.md).
+- **Dev tools, `flowinger/devtools`**: `DevTools`, a panel that turns on `ViewportLogger` (pan and zoom),
+  `NodeInspector` (a card under each node: id, type, position, size, state, data) and `ChangeLogger` (the latest
+  changes handed `onNodesChange` / `onEdgesChange`). Its own entry point, 1.8 kB gzipped. [Dev tools](docs/devtools.md).
 - **Automatic layout, `flowinger/layout`**, with no dependency: `layeredLayout` for directed graphs (cycles, long
   edges, late inputs and sub-flows handled; 1,500 nodes in about 90 ms), `treeLayout` for trees (and graphs that
   are nearly trees), both in four directions and reading measured sizes, and `useAutoLayout`, which lays out once
