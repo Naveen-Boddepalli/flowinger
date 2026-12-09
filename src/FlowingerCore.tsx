@@ -48,7 +48,10 @@ const NO_EDGES: Edge[] = [];
 const defaultNodeStyle: CSSProperties = {
   padding: 12,
   borderRadius: 'var(--flowinger-radius, 6px)',
-  border: '1px solid var(--flowinger-border, #334155)',
+  // Longhands, as selecting swaps only the colour: React warns when `border` and `borderColor` meet across renders.
+  borderWidth: 1,
+  borderStyle: 'solid',
+  borderColor: 'var(--flowinger-border, #334155)',
   background: 'var(--flowinger-surface, #1e293b)',
   color: 'var(--flowinger-text, #e2e8f0)',
 };
