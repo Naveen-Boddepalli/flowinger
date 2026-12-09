@@ -6,3 +6,4 @@ export * from './panels.tsx';
 export * from './palette.tsx';
 export * from './lasso.tsx';
 export * from './draw.tsx';
+export * from './contextMenu.tsx';

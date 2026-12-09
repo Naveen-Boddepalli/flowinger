@@ -238,6 +238,45 @@ begins adds to the selection. Escape drops a lasso being drawn.
 | `onSelect` | `(nodes, additive) => void`: what a finished lasso does with what it caught, instead of selecting it |
 | `onStart`, `onEnd` | As a lasso begins and ends (also when Escape drops it), e.g. to turn the tool off after one use |
 
+## Menus
+
+### `ContextMenu`
+
+A right-click menu for nodes, edges and the pane. It goes inside the canvas and listens there itself, so you wire up
+no `onNodeContextMenu`, and the keyboard's menu key (or Shift+F10) on a focused node opens it too.
+
+```tsx
+<ReactFlow …>
+  <ContextMenu
+    items={(target, defaults) =>
+      target.type === 'node'
+        ? [{ label: 'Rename', shortcut: 'F2', onSelect: () => rename(target.node) }, 'separator', ...defaults]
+        : defaults
+    }
+  />
+</ReactFlow>
+```
+
+It comes with built-in entries: a node's **Duplicate** (copies it, or the whole selection when it is part of one,
+with the edges among them, a little down and right, and selects the copies) and **Delete**; an edge's **Delete**; the
+pane's **Select all** and **Fit view**. Deleting goes through `deleteElements`, as the Delete key would, so
+`onBeforeDelete` can refuse, and Delete is greyed out for what is not `deletable`.
+
+`items(target, defaults)` returns the menu: the defaults, some of them, entries of your own, or a mix. Return an
+empty list and no menu opens, so the browser shows its own. `target` is one of:
+
+- `{ type: 'node', node, nodes, position }`, where `nodes` is what the menu acts on: the selection if the node is in it;
+- `{ type: 'edge', edge, position }`;
+- `{ type: 'pane', position }`.
+
+`position` is where in the graph it was opened, for "Add a node here". An entry is
+`{ label, onSelect(target), disabled?, danger?, shortcut? }` or `'separator'`; `shortcut` is only shown.
+
+It is a `role="menu"`: the arrow keys, Home and End move between items (skipping those turned off), Enter or Space
+chooses, and Escape closes it and puts focus back where it was. A click outside, the wheel or a resize closes it, and
+it stays inside the canvas. `labels` renames the built-in entries (`duplicate`, `delete`, `selectAll`, `fitView`)
+and the menu itself (`menu`, for a screen reader).
+
 ## Drawing
 
 Whiteboard tools. Like `LassoSelection`, each goes inside the canvas and, while `active`, takes the pointer (a mouse,
