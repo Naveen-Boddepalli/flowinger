@@ -29,6 +29,7 @@ These pages describe the current `main`. What is newer than the latest release o
 | [Components and hooks](components.md) | `Handle`, `Background`, `Controls`, `MiniMap`, `NodeToolbar`, `NodeResizer`, `useReactFlow`… |
 | [Features](features.md) | The small core and its opt-in features: what each adds, what needs it, writing your own |
 | [The "pro" modules](pro.md) | Undo/redo, copy and paste, snap guides, export, smart edges, flowchart shapes, a collapsible tree — free, separate entry points |
+| [The UI kit](ui.md) | Ready-made nodes, edges and panels: `BaseNode`, `LabeledHandle`, `NodeStatusIndicator`, `DatabaseSchemaNode`, `ButtonEdge`, `DataEdge`, `ZoomSlider`, `NodeSearch`… — no stylesheet, a separate entry point |
 | [Theming](theming.md) | The `--flowinger-*` CSS variables |
 | [Server rendering](server-rendering.md) | What renders on the server and what waits for the client |
 | [What 2.0 promises](stability.md) | What semantic versioning covers, and what it does not; how long 1.x is fixed |

@@ -1,0 +1,203 @@
+# The UI kit — `flowinger/ui`
+
+[← Documentation](README.md) · Ready-made nodes, edges and panels for a node editor: a card to draw nodes in, handles
+with labels, a run-status ring, a database table, an edge with a delete button, an edge that shows data, a zoom
+slider and node search. Free and MIT-licensed, like the rest.
+
+```ts
+import {
+  BaseNode, BaseNodeHeader, BaseNodeHeaderTitle, BaseNodeContent, BaseNodeFooter,
+  LabeledHandle, NodeStatusIndicator, PlaceholderNode, DatabaseSchemaNode,
+  ButtonEdge, EdgeButton, DataEdge, AnimatedSvgEdge,
+  ZoomSlider, NodeSearch,
+} from 'flowinger/ui';
+```
+
+- **No stylesheet, no Tailwind.** Everything is styled inline from the canvas's own [`--flowinger-*` variables](theming.md),
+  so a theme that styles the canvas styles the kit, and `colorMode="light"` reaches it. Each component also has a
+  `flowinger-ui-*` class and takes `className` and `style`, for your own CSS.
+- **A separate entry point.** The core and the whole canvas are the same size with it in the package as without;
+  importing all of it adds about 4 kB gzipped.
+- **Renders on the server.** Animations are CSS (`prefers-reduced-motion` stops them) or SVG, nothing waits for
+  an effect.
+
+React Flow's equivalent is its [UI component registry](https://reactflow.dev/ui), which is copied into your
+project and built on shadcn/ui and Tailwind. These are a package: you get fixes with an update, and you style them
+with variables and classes rather than by editing their source.
+
+## Nodes
+
+### `BaseNode` and its parts
+
+The card a custom node is drawn in, styled like the default node: a surface, a border, and a selected outline when
+you pass the node's `selected`.
+
+```tsx
+import type { NodeProps } from 'flowinger';
+import { BaseNode, BaseNodeHeader, BaseNodeHeaderTitle, BaseNodeContent, BaseNodeFooter } from 'flowinger/ui';
+
+function TaskNode({ data, selected }: NodeProps) {
+  return (
+    <BaseNode selected={selected}>
+      <BaseNodeHeader>
+        <BaseNodeHeaderTitle>{String(data.label)}</BaseNodeHeaderTitle>
+      </BaseNodeHeader>
+      <BaseNodeContent>Runs every hour</BaseNodeContent>
+      <BaseNodeFooter>Last run 2 min ago</BaseNodeFooter>
+    </BaseNode>
+  );
+}
+```
+
+`BaseNodeHeader` is a row (a title, and any buttons beside it), `BaseNodeContent` a padded column, `BaseNodeFooter`
+a row ruled off from the content. Each passes its props to its element and forwards a `ref`.
+
+### `LabeledHandle`
+
+A `Handle` with a label beside it, for nodes with named inputs and outputs. It takes every `Handle` prop, plus
+`title` (the label); `className` and `style` are the row's, `handleClassName` / `handleStyle` the handle's, and
+`labelClassName` / `labelStyle` the label's.
+
+```tsx
+<BaseNode selected={selected}>
+  <BaseNodeHeader><BaseNodeHeaderTitle>Join</BaseNodeHeaderTitle></BaseNodeHeader>
+  <LabeledHandle id="left" type="target" position={Position.Left} title="Left table" />
+  <LabeledHandle id="right" type="target" position={Position.Left} title="Right table" />
+  <LabeledHandle id="out" type="source" position={Position.Right} title="Rows" />
+</BaseNode>
+```
+
+The row is positioned, so its handle sits on the row's edge — the node's edge, as the row is as wide as the node —
+level with its label. A label on the right is right-aligned.
+
+### `NodeStatusIndicator`
+
+Wraps a node to show what it is doing — a step of a workflow running, done or failed.
+
+```tsx
+<NodeStatusIndicator status={data.status} variant="border">
+  <BaseNode selected={selected}>…</BaseNode>
+</NodeStatusIndicator>
+```
+
+| Prop | |
+|---|---|
+| `status` | `'initial'` (default: nothing drawn), `'loading'`, `'success'`, `'error'` |
+| `variant` | How `loading` looks: `'border'` (default) marches a dashed outline round the node; `'overlay'` covers it with a spinner. `success` and `error` are a coloured outline either way |
+| `labels` | What a screen reader is told for each status: `{ loading: 'Running', success: 'Done', error: 'Failed' }` by default |
+
+The outline and spinner are drawn round the children and never change their size, so edges stay put. `success` and
+`error` read `--flowinger-success` and `--flowinger-error`. While loading, the wrapper is `aria-busy`.
+
+### `PlaceholderNode`
+
+A dashed "add a step here" button. It has hidden handles (`handles={false}` leaves them out), so an edge can lead
+to it before it is a real node. Draw it from a node type of your own, which knows what to put in its place:
+
+```tsx
+const { updateNode } = useReactFlow();
+const nodeTypes = useMemo(() => ({
+  task: TaskNode,
+  placeholder: ({ id }: NodeProps) => (
+    <PlaceholderNode onClick={() => updateNode(id, { type: 'task', data: { label: 'New step' } })}>
+      + Add step
+    </PlaceholderNode>
+  ),
+}), [updateNode]);
+```
+
+### `DatabaseSchemaNode`
+
+A table: its name, then a row per column with a target handle on the left and a source handle on the right, each
+with the column's `title` as its id.
+
+```tsx
+const nodeTypes = { databaseSchema: DatabaseSchemaNode };
+const nodes = [
+  { id: 'users', type: 'databaseSchema', position: { x: 0, y: 0 },
+    data: { label: 'users', schema: [{ title: 'id', type: 'uuid' }, { title: 'email', type: 'text' }] } },
+  { id: 'orders', type: 'databaseSchema', position: { x: 300, y: 0 },
+    data: { label: 'orders', schema: [{ title: 'id', type: 'uuid' }, { title: 'user_id', type: 'uuid' }] } },
+];
+const edges = [{ id: 'fk', source: 'orders', sourceHandle: 'user_id', target: 'users', targetHandle: 'id' }];
+```
+
+It is a `table` with a `row` per column to a screen reader.
+
+## Edges
+
+Each takes `data.path` — `'bezier'` (default), `'smoothstep'`, `'step'` or `'straight'` — and the edge's own
+`style`, markers and `interactionWidth`, as the built-in edges do. Register the ones you use:
+
+```tsx
+const edgeTypes = { button: ButtonEdge, data: DataEdge, animatedSvg: AnimatedSvgEdge };
+```
+
+### `ButtonEdge`
+
+An edge with a × in the middle that deletes it. The delete goes through `deleteElements`, so `onBeforeDelete`,
+`onEdgesDelete`, `onDelete` and a controlled flow's `onEdgesChange` hear of it as of the delete key (and an undo
+snapshot taken in `onBeforeDelete` covers it). An edge with `deletable: false` has no button; `data.buttonLabel`
+names it for a screen reader (default `'Delete edge'`). On `FlowingerCore` it needs `deleteFeature`.
+
+### `EdgeButton`
+
+The round button `ButtonEdge` draws, for an edge of your own: give it the label point your path function returns.
+
+```tsx
+function InsertEdge(props: EdgeProps) {
+  const [path, labelX, labelY] = getBezierPath(props);
+  return (
+    <>
+      <BaseEdge path={path} markerEnd={props.markerEnd} />
+      <EdgeButton x={labelX} y={labelY} aria-label="Insert a step" onClick={() => insertBetween(props.source, props.target)}>
+        +
+      </EdgeButton>
+    </>
+  );
+}
+```
+
+It is drawn in the edge-label layer, so it pans and zooms with the graph, and it is `nodrag nopan`.
+
+### `DataEdge`
+
+Shows what flows along an edge: the field of its **source** node's `data` named by its own `data.key`, kept current
+as the source changes. Objects are shown as JSON; with no key, or no value, there is no label.
+
+```tsx
+{ id: 'e1', source: 'fetch', target: 'filter', type: 'data', data: { key: 'rowCount' } }
+```
+
+### `AnimatedSvgEdge`
+
+A shape travelling along the edge from source to target. `data.duration` (seconds a trip takes, default 2),
+`data.shape` (`'circle'`, `'square'` or `'diamond'`), `data.size` (default 10) and `data.color` (default
+`--flowinger-selected`). With `prefers-reduced-motion` the shape stays still, halfway along. For a dashed line that
+moves, the core's `animated: true` is still the cheaper choice.
+
+## Panels
+
+Both go inside the canvas, as `Controls` does, and take `position` (a `Panel` position), `className` and `style`.
+
+### `ZoomSlider`
+
+Zoom out, a slider between the canvas's `minZoom` and `maxZoom`, zoom in, the current level (a click goes back to
+100%), and fit view. `showFitView={false}` leaves out the last; `duration` (default 200 ms, 0 to jump) is how long
+the buttons' moves take; `labels` renames each control for a screen reader. Default position `'bottom-left'`.
+
+### `NodeSearch`
+
+A search box over the canvas's nodes. Type, then pick a result with the pointer, or with ↑ ↓ and Enter; Escape
+clears it. It is a `combobox` with a `listbox` of results to a screen reader.
+
+| Prop | |
+|---|---|
+| `getLabel` | The text a node is found by and listed as. Default its `data.label` when that is text, else its id |
+| `onSearch` | `(query, nodes) => Node[]`: your own matching. Default: the label contains the query, case ignored |
+| `onSelectNode` | What choosing a result does. Default: the view fits the node, and it becomes the only one selected, as a click selects it (`select` changes in a controlled flow) |
+| `maxResults` | Default 8 |
+| `placeholder`, `label` | The box's placeholder, and its name for a screen reader (`'Search nodes'`) |
+
+The nodes are read when the query changes, not on every move of the graph, so the box costs nothing while you drag.
+Default position `'top-left'`.
