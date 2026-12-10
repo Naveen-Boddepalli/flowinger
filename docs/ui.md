@@ -17,7 +17,7 @@ import {
   so a theme that styles the canvas styles the kit, and `colorMode="light"` reaches it. Each component also has a
   `flowinger-ui-*` class and takes `className` and `style`, for your own CSS.
 - **A separate entry point.** The core and the whole canvas are the same size with it in the package as without;
-  importing all of it adds about 8 kB gzipped.
+  importing all of it adds about 10 kB gzipped.
 - **Renders on the server.** Animations are CSS (`prefers-reduced-motion` stops them) or SVG, nothing waits for
   an effect.
 
@@ -345,3 +345,27 @@ clears it. It is a `combobox` with a `listbox` of results to a screen reader.
 
 The nodes are read when the query changes, not on every move of the graph, so the box costs nothing while you drag.
 Default position `'top-left'`.
+
+### `Rulers`
+
+Rulers along the top and left of the canvas, in graph units, as in a drawing app. Their ticks follow the pan and
+zoom, labelled at 1, 2 or 5 × a power of ten (100, 200… zoomed out; 0.2, 0.4… zoomed far in). A line on each marks
+the pointer, and a band the extent of the selected nodes.
+
+```tsx
+<ReactFlow …>
+  <Rulers />
+</ReactFlow>
+```
+
+| Prop | |
+|---|---|
+| `size` | How thick each ruler is, in pixels. Default 20 |
+| `spacing` | The least room between labelled ticks, in pixels. Default 60 |
+| `format` | `(value) => string`: how a label is written, e.g. `` (v) => `${v} mm` `` |
+| `showPointer`, `showSelection` | The pointer's line and the selection's band. Default `true` both |
+
+The rulers take no pointer, so what is under them still works, and they are not printed or exported. They lie over
+the canvas's top and left edges, as do panels placed there: move a `top-left` panel in by `size`
+(`style={{ margin: '28px 0 0 28px' }}`) to keep it off them. `rulerStep(zoom, spacing)` is their tick spacing, for
+a grid of your own that matches it.

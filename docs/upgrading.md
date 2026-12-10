@@ -28,7 +28,7 @@ What 3.0 adds comes in entry points of their own, which an app that does not imp
 
 | Import | What it is |
 |---|---|
-| [`flowinger/ui`](ui.md) | Ready-made nodes, edges and panels — `BaseNode`, `NodeStatusIndicator`, `ButtonEdge`, `DataEdge`, `ZoomSlider`, `NodeSearch`, `NodePalette`, `LassoSelection`, `FreehandDraw`, `Eraser` and more. About 8 kB gzipped |
+| [`flowinger/ui`](ui.md) | Ready-made nodes, edges and panels — `BaseNode`, `NodeStatusIndicator`, `ButtonEdge`, `DataEdge`, `ZoomSlider`, `NodeSearch`, `NodePalette`, `LassoSelection`, `FreehandDraw`, `Eraser`, `ContextMenu`, `Rulers` and more. About 10 kB gzipped |
 | [`flowinger/layout`](layout.md) | `layeredLayout`, `treeLayout`, `useAutoLayout` and `animateNodes`, with no dependency. 2.4 kB |
 | [`flowinger/devtools`](devtools.md) | `DevTools`: the viewport, a card per node, a log of every change. 1.8 kB, for development |
 
