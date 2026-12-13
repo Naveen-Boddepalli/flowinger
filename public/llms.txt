@@ -45,6 +45,7 @@ export function Diagram() {
 - [Automatic layout](https://github.com/Naveen-Boddepalli/flowinger/blob/main/docs/layout.md): `flowinger/layout` — layeredLayout (DAGs, cycles allowed), treeLayout, useAutoLayout; no dependency, 2.4 kB
 - [UI kit](https://github.com/Naveen-Boddepalli/flowinger/blob/main/docs/ui.md): `flowinger/ui` — BaseNode, LabeledHandle, NodeStatusIndicator, PlaceholderNode, DatabaseSchemaNode, ButtonEdge, DataEdge, AnimatedSvgEdge, ZoomSlider, NodeSearch, NodePalette, LassoSelection, FreehandDraw, FreehandNode, Eraser, ContextMenu, Rulers; no stylesheet
 - [Dev tools](https://github.com/Naveen-Boddepalli/flowinger/blob/main/docs/devtools.md): `flowinger/devtools` — DevTools, ViewportLogger, NodeInspector, ChangeLogger; for development
+- [Without React](https://github.com/Naveen-Boddepalli/flowinger/blob/main/docs/vanilla.md): `flowinger/vanilla` — createFlow(container, options) and the <flowinger-canvas> custom element; the same engine with no React, for plain JS, Vue, Svelte, Angular; 24.1 kB
 - [Theming](https://github.com/Naveen-Boddepalli/flowinger/blob/main/docs/theming.md): the `--flowinger-*` CSS variables
 - [Server rendering](https://github.com/Naveen-Boddepalli/flowinger/blob/main/docs/server-rendering.md): SSR and hydration on React 18 and 19, framing the first paint, Next.js App Router
 

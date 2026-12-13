@@ -8,7 +8,7 @@ docs are on the site under [`/v1/`](https://naveen-boddepalli.github.io/flowinge
 
 *3.0 is being built on `release/3.0`; this section grows with it.*
 
-3.0 changes one thing an app on 2.x may notice, `MiniMap`'s defaults, and adds three entry points. The core and the
+3.0 changes one thing an app on 2.x may notice, `MiniMap`'s defaults, and adds four entry points. The core and the
 whole canvas are the same size.
 
 ### In short
@@ -31,6 +31,7 @@ What 3.0 adds comes in entry points of their own, which an app that does not imp
 | [`flowinger/ui`](ui.md) | Ready-made nodes, edges and panels — `BaseNode`, `NodeStatusIndicator`, `ButtonEdge`, `DataEdge`, `ZoomSlider`, `NodeSearch`, `NodePalette`, `LassoSelection`, `FreehandDraw`, `Eraser`, `ContextMenu`, `Rulers` and more. About 10 kB gzipped |
 | [`flowinger/layout`](layout.md) | `layeredLayout`, `treeLayout`, `useAutoLayout` and `animateNodes`, with no dependency. 2.4 kB |
 | [`flowinger/devtools`](devtools.md) | `DevTools`: the viewport, a card per node, a log of every change. 1.8 kB, for development |
+| [`flowinger/vanilla`](vanilla.md) | The canvas without React: `createFlow` and the `<flowinger-canvas>` element, for plain JavaScript or any framework. 24.1 kB, React not needed |
 
 If you lay out with dagre today, `flowinger/layout` can take its place, or keep it: `useAutoLayout({ algorithm })`
 takes dagre or ELK as well. If you copied React Flow's UI components into your project, the kit has components of

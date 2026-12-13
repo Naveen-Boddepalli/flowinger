@@ -10,8 +10,8 @@ The design notes behind each release — what was measured, what was tried and d
 
 ## [Unreleased]
 
-Being built on `release/3.0`, for the next major version. It adds three entry points (`flowinger/ui`,
-`flowinger/layout`, `flowinger/devtools`) and an example, and changes one thing an app on 2.x may notice: `MiniMap`
+Being built on `release/3.0`, for the next major version. It adds four entry points (`flowinger/ui`,
+`flowinger/layout`, `flowinger/devtools`, `flowinger/vanilla`) and an example, and changes one thing an app on 2.x may notice: `MiniMap`
 takes React Flow's defaults. [Upgrading to 3.0](docs/upgrading.md#upgrading-to-30) says what to do.
 
 ### Breaking
@@ -43,6 +43,16 @@ takes React Flow's defaults. [Upgrading to 3.0](docs/upgrading.md#upgrading-to-3
   two new ones, `--flowinger-success` and `--flowinger-error`. Renders on the server; animations stop under
   `prefers-reduced-motion`. A separate entry point: the core and the whole canvas are unchanged, and the whole kit
   adds 10.3 kB gzipped to an app. [The UI kit](docs/ui.md).
+- **The canvas without React, `flowinger/vanilla`**: `createFlow(container, options)` draws a canvas with the DOM on
+  the same engine as `<ReactFlow>` (the store, and the same selecting, dragging, connecting and deleting), and
+  `defineFlowingerElement()` registers `<flowinger-canvas>`, the same canvas as a custom element with properties,
+  attributes and events, for plain JavaScript, Vue, Svelte, Angular or any page. Node types are functions that return
+  an element or HTML; handles are marked with `data-handletype`. It imports nothing, React included, and adds
+  24.1 kB gzipped (25.1 kB with the element). Not yet in it: the components (`MiniMap`, `Controls`…), box selection,
+  reconnecting, keyboard navigation and culling. To make it, the engine halves of dragging, connecting and selecting
+  moved into React-free modules (`installDrag`, `installConnect`, `installSelection`); the React canvas is the same
+  size. React and React DOM are now optional peer dependencies, so npm does not install them in an app without
+  React. [Without React](docs/vanilla.md).
 - **Dev tools, `flowinger/devtools`**: `DevTools`, a panel that turns on `ViewportLogger` (pan and zoom),
   `NodeInspector` (a card under each node: id, type, position, size, state, data) and `ChangeLogger` (the latest
   changes handed `onNodesChange` / `onEdgesChange`). Its own entry point, 1.8 kB gzipped. [Dev tools](docs/devtools.md).
