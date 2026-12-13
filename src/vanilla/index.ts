@@ -48,6 +48,7 @@ import {
 
 export { Position } from '../types.ts';
 export { addEdge, applyEdgeChanges, applyNodeChanges } from '../changes.ts';
+export { defineFlowingerElement, type FlowingerElement, type FlowingerElementEventMap } from './element.ts';
 export type { Connection, Edge, EdgeChange, FitViewOptions, HandleType, Node, NodeChange, Viewport, XYPosition };
 
 /** What a node type is given to draw a node with. */

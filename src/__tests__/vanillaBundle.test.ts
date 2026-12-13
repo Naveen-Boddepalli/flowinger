@@ -25,7 +25,7 @@ beforeAll(async () => {
 
   // An app that uses it, bundled as an app would be: minified, production.
   const entry = join(workDir, 'app.js');
-  writeFileSync(entry, `export { createFlow, createHandle } from ${JSON.stringify(join(workDir, 'lib/vanilla/index.js'))};\n`);
+  writeFileSync(entry, `export { createFlow, createHandle, defineFlowingerElement } from ${JSON.stringify(join(workDir, 'lib/vanilla/index.js'))};\n`);
   const result = await build({
     configFile: false,
     logLevel: 'silent',
@@ -50,7 +50,8 @@ describe('flowinger/vanilla', () => {
   });
 
   it('stays small', () => {
-    // 24.1 kB minified and gzipped when it landed: the store, selecting, dragging, connecting, deleting, the drawing.
-    expect(gzipSync(app, { level: 9 }).length).toBeLessThan(25_000);
+    // 25.1 kB minified and gzipped when the element landed: the store, selecting, dragging, connecting, deleting, the
+    // drawing (24.1 kB of it) and `<flowinger-canvas>` (1.0 kB).
+    expect(gzipSync(app, { level: 9 }).length).toBeLessThan(26_000);
   });
 });
