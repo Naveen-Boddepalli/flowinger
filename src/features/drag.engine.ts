@@ -5,7 +5,7 @@ import { clampMove, snapTo } from '../geometry.ts';
 import { descendantsOf } from '../parents.ts';
 import type { FlowingerProps, Node, NodeChange, NodePositionChange, TranslateExtent, XYPosition } from '../types.ts';
 import { autoPanFeature } from './autoPan.ts';
-import { selectionFeature } from './selection.ts';
+import { selectionEngine } from './selection.engine.ts';
 
 /** A node drag in progress — one node, or the whole selection moving with it. */
 export interface DragSession {
@@ -43,7 +43,7 @@ export interface DragApi {
  * `dragFeature` is this plus what a React node does with a pointer; `flowinger/vanilla` drives it with its own.
  */
 export function installDrag(ctx: EngineContext): DragApi {
-  const { isSelectable, selectNode, clearSelection } = ctx.api(selectionFeature);
+  const { isSelectable, selectNode, clearSelection } = ctx.api(selectionEngine);
   const config: DragApi['config'] = {
     selectOnDrag: true,
     clickDistance: undefined,
@@ -239,6 +239,6 @@ export function installDrag(ctx: EngineContext): DragApi {
 /** The feature itself, for a canvas that is not React's. */
 export const dragEngine: Feature<DragApi> = {
   name: 'drag',
-  needs: [autoPanFeature, selectionFeature],
+  needs: [autoPanFeature, selectionEngine],
   install: installDrag,
 };
