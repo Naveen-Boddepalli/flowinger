@@ -26,48 +26,103 @@
   }
 }
 
-/* Page transitions: navigating between pages cross-fades the content while the header and sidebar stay put. */
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition {
-    navigation: auto;
-  }
+/*
+ * Page transitions: navigating between pages cross-dissolves the content over the page surface without
+ * blacking out, while the header, desktop sidebar and right-hand table of contents stay anchored.
+ * The `@view-transition { navigation: auto; }` opt-in and `<link rel="expect">` live inline in
+ * components/Head.astro so the browser sees them before external stylesheets settle.
+ */
+::view-transition {
+  background-color: var(--sl-color-bg);
 }
 
 header.header {
   view-transition-name: fl-header;
 }
 
-nav.sidebar {
-  view-transition-name: fl-sidebar;
+.sl-menu-button {
+  view-transition-name: fl-menu-btn;
+}
+
+@media (min-width: 50rem) {
+  /* Target the fixed .sidebar-pane rather than nav.sidebar (which has 0 height on desktop). */
+  .sidebar-pane {
+    view-transition-name: fl-sidebar;
+  }
+}
+
+@media (min-width: 72rem) {
+  .right-sidebar {
+    view-transition-name: fl-toc;
+  }
 }
 
 ::view-transition-group(fl-header),
+::view-transition-group(fl-menu-btn),
 ::view-transition-group(fl-sidebar),
-::view-transition-new(fl-header),
-::view-transition-new(fl-sidebar) {
+::view-transition-group(fl-toc) {
   animation: none;
 }
 
-/* Present on both pages: show the new one at once. On one side only (to or from the landing page): fade. */
+::view-transition-group(fl-sidebar),
+::view-transition-group(fl-toc) {
+  z-index: 10;
+}
+
+::view-transition-group(fl-header) {
+  z-index: 20;
+}
+
+::view-transition-group(fl-menu-btn) {
+  z-index: 21;
+}
+
 ::view-transition-old(fl-header),
-::view-transition-old(fl-sidebar):not(:only-child) {
+::view-transition-old(fl-menu-btn) {
   display: none;
 }
 
+::view-transition-new(fl-header),
+::view-transition-new(fl-menu-btn) {
+  animation: none;
+}
+
+/* Present on both pages: cross-dissolve the active highlight without dimming the opaque sidebar. */
+::view-transition-old(fl-sidebar):not(:only-child) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(fl-sidebar):not(:only-child) {
+  animation: fl-fade-in var(--fl-dur-2) var(--fl-ease-out) both;
+  mix-blend-mode: normal;
+}
+
+/* On one side only (to or from the landing page): fade cleanly. */
 ::view-transition-old(fl-sidebar):only-child {
-  animation: fl-fade-out var(--fl-dur-2) var(--fl-ease-out) both;
+  animation: fl-fade-out var(--fl-dur-1) var(--fl-ease-out) both;
 }
 
 ::view-transition-new(fl-sidebar):only-child {
-  animation: fl-fade-in var(--fl-dur-3) var(--fl-ease-out) both;
+  animation: fl-fade-in var(--fl-dur-2) var(--fl-ease-out) both;
 }
 
-::view-transition-old(root) {
+::view-transition-old(fl-toc) {
   animation: fl-fade-out var(--fl-dur-2) var(--fl-ease-out) both;
 }
 
+::view-transition-new(fl-toc) {
+  animation: fl-fade-in var(--fl-dur-2) var(--fl-ease-out) both;
+}
+
+::view-transition-old(root) {
+  animation: fl-fade-out var(--fl-dur-1) var(--fl-ease-out) both;
+  mix-blend-mode: normal;
+}
+
 ::view-transition-new(root) {
-  animation: fl-page-in var(--fl-dur-3) var(--fl-ease-out) both;
+  animation: fl-page-in var(--fl-dur-2) var(--fl-ease-out) 40ms both;
+  mix-blend-mode: normal;
 }
 
 @keyframes fl-fade-out {
@@ -85,7 +140,7 @@ nav.sidebar {
 @keyframes fl-page-in {
   from {
     opacity: 0;
-    translate: 0 0.5rem;
+    translate: 0 0.375rem;
   }
 }
 
