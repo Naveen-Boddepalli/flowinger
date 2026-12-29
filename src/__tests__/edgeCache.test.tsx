@@ -265,5 +265,6 @@ describe('the edge layer, keeping what it drew', () => {
     const last = drawn(one);
     expect(last).toContain('rf__edge-');
     expect(last).toContain('<marker');
-  });
+    // 250 renders each: about 1.5 s alone, past the 5 s default under a full parallel run.
+  }, 30_000);
 });
