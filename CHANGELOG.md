@@ -8,7 +8,9 @@ API; each change that did is listed under **Changed**.
 The design notes behind each release — what was measured, what was tried and dropped — are in
 [`plan.md`](plan.md).
 
-## [Unreleased]
+## [2.3.2] - 2026-12-29
+
+**`useKeyPress` no longer sticks on a modifier that was let go.** Nothing breaks.
 
 ### Fixed
 

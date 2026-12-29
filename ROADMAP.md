@@ -68,6 +68,7 @@ it.** A library nobody can find the answer to a question about is not helped by 
   `useEdgesData`, the one name React Flow 13.1 added.
 - `2.3.1` (2026-12-29): three fixes React Flow 13.1.0 made — a shortcut pressed again with ⌘ held, the two node
   descriptions in `ariaLabelConfig`, and a rectangle with no size.
+- `2.3.2` (2026-12-29): `useKeyPress` lets go of a modifier whose `keyup` macOS swallowed, as React Flow's does from 13.1.0.
 
 ## Now — be easy to try and to trust
 
