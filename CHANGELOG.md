@@ -80,8 +80,59 @@ takes React Flow's defaults. [Upgrading to 3.0](docs/upgrading.md#upgrading-to-3
   building the workflow example.
 - Selecting the default node made React warn, in development, that `border` and `borderColor` met across renders.
 
+## [2.3.2] - 2026-12-29
+
+**`useKeyPress` no longer sticks on a modifier that was let go.** Nothing breaks.
+
+### Fixed
+
+- **`useKeyPress` could stay true for a modifier that was no longer held.** macOS can swallow a modifier's `keyup`
+  (opening its screenshot tool does), and `useKeyPress('Shift')` then stayed true until Shift was pressed again or
+  the window lost focus. It now lets go at the next key, mouse press or wheel that says the modifier is up, as React
+  Flow's does from 13.1.0.
+
+## [2.3.1] - 2026-12-29
+
+**Three fixes React Flow 13.1.0 made**, now here too. Nothing breaks.
+
+### Fixed
+
+Three behaviours React Flow 13.1.0 fixed and Flowinger shared, each now tested against React Flow's own:
+
+- **`useKeyPress` missed a combination pressed again with ⌘ held.** macOS sends no `keyup` for the `z` of ⌘Z until ⌘
+  is let go, so `useKeyPress('Meta+z')` stayed true and an undo ran once however often Z was pressed. It now goes
+  false and true again for each press; a key held down and repeating still counts once.
+- **`ariaLabelConfig`'s two node descriptions were the wrong way round**, as in React Flow up to 13.0.
+  `node.a11yDescription.default` is now what a screen reader hears while the keyboard moves nodes, and
+  `node.a11yDescription.keyboardDisabled` with `disableKeyboardA11y`. The built-in English is what it was. **If you
+  set either and had swapped them to get the right one, swap them back.**
+- **A node or rectangle with no size met every area** in `isNodeIntersecting` and `getIntersectingNodes`, wherever it
+  was. It meets none now. `isRectIntersecting`, culling and the selection box are unchanged.
+
+## [2.3.0] - 2026-12-29
+
+**The bridge to 3.0**, whose one breaking change is `MiniMap` taking React Flow 13's defaults. What it will change is
+said in development, once a page each, ending with *See "Upgrading to 3.0"*; none of it reaches a production build.
+And `useEdgesData`, the one name React Flow 13.1 added. Nothing breaks.
+
+### Added
+
+- **`useEdgesData(id | ids)`**, as React Flow 13.1.0 has it: the `id`, `type` and `data` of one edge (`null` if it is
+  not there) or of several (the missing left out), re-rendering only when one of those changes, not when an edge is
+  selected or restyled. With it Flowinger names all 221 of 13.1.0's exports. The type it gives is `EdgeData`.
+- **What 3.0 changes, said in development**, once a page each, as 1.1 did for 2.0 and as the stability page promises
+  of the release before a major one. Each message ends with *See "Upgrading to 3.0"* and the guide's address. They
+  are: a `<MiniMap>` without `position` (pinned to the canvas's bottom right in 3.0; to keep it where it is, nothing
+  is needed on 2.x, and 3.0 takes `position={null}`); a `<MiniMap>` pressed to pan without `pannable` (3.0 pans only
+  when it is set; add `pannable`, which 2.x takes too); and a `<MiniMap zoomable>` without `zoomStep` (1 in 3.0, so a
+  wheel tick zooms a tenth as far; pass `zoomStep={10}`). A production build drops the checks and the messages, and
+  the core and the whole canvas, which do not import `MiniMap`, are the same size.
+
 ### Changed
 
+- **`@xyflow/react` 13.1.0** is what the oracle tests and the audit read (it was 13.0.2). Three behaviours 13.1.0
+  changed are not followed yet; the next release does. The benchmarks
+  are still those measured against 13.0.2.
 - **The size figures are what an app ships.** `pnpm size` (and `size-dist`, `size-features`, `size-map`) built the
   measured bundle in Vite's library mode, which leaves an ES build's whitespace and comments in so a later bundler can
   read its pure annotations; an app's production build takes them out. The scripts now minify the output's whitespace
@@ -944,7 +995,7 @@ First release.
   features, about 23 kB with all of them.
 - Server rendering and hydration on React 18 and 19.
 
-[Unreleased]: https://github.com/Naveen-Boddepalli/flowinger/compare/v2.2.0...HEAD
+[2.3.0]: https://github.com/Naveen-Boddepalli/flowinger/compare/v2.2.0...HEAD
 [2.2.0]: https://github.com/Naveen-Boddepalli/flowinger/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/Naveen-Boddepalli/flowinger/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/Naveen-Boddepalli/flowinger/compare/v1.2.1...v2.0.0

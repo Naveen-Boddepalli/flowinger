@@ -19,7 +19,8 @@ whole canvas are the same size.
 | lets people click or drag the minimap to move the view, without saying `pannable` | the minimap **does not pan** unless `pannable`, as in React Flow (it did) | add `pannable` (it works on 2.x too) |
 | renders `<MiniMap zoomable />` without a `zoomStep` | a wheel tick over it zooms **a tenth as far**: `zoomStep` is 1, as in React Flow 13 (it was 10) | pass `zoomStep={10}` for 2.x's |
 
-`pannable` and `zoomStep` mean the same in 2.x, so you can set them before you upgrade. `position={null}` is new in
+2.3 says each of these in development, once a page, where your app will notice it: upgrade to 2.3 first and look at the
+console. `pannable` and `zoomStep` mean the same in 2.x, so you can set them before you upgrade. `position={null}` is new in
 3.0 (2.x's types take no `null`); in 2.x, leaving `position` out already keeps the minimap where you put it.
 
 ### What is new

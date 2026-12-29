@@ -34,7 +34,7 @@
 
 > **Status:** `2.0` — [semantic versioning](docs/stability.md): a change that breaks what that page covers waits
 > for `3.0`. It is what [QueryLens](https://query-lens.1234naveenboddepalli.workers.dev) draws its diagrams with, and
-> its API follows React Flow 13's (13.0.2), keeping every name of 12's;
+> its API follows React Flow 13's (13.1.0), keeping every name of 12's;
 > [Upgrading](docs/upgrading.md) says what 2.0 and 1.0 changed. These docs describe `main`; what is newer than the latest npm
 > release is listed under *Unreleased* there.
 
@@ -76,7 +76,7 @@
 | Drag at 10,000 nodes, culled | **3.9 ms** a move | 5.4 ms a move |
 | Mount / drag 50,000 nodes, culled | **104 ms / 5.1 ms** a move | 2.6 s / 27 ms a move |
 | Undo/redo, copy-paste, snap lines, export, smart edges | **Free**, separate entry points | [React Flow Pro](https://reactflow.dev/pro) examples (paid subscription) |
-| API | React Flow 13's names: 220 of 220 exports, 118 of 118 props — and every one of 12's | — |
+| API | React Flow 13.1's names: 221 of 221 exports, 118 of 118 props — and every one of 12's | — |
 | Ecosystem, examples, answers online | Small and new | **Large and mature** |
 
 A culled mount is a tenth of React Flow's, because Flowinger's first render is culled too. Where React Flow is

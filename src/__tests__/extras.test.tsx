@@ -1,6 +1,7 @@
 import { memo, useEffect, useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render } from '@testing-library/react';
+import { ReactFlow, useEdgesData as useReactFlowsEdgesData, useKeyPress as useReactFlowsKeyPress } from '@xyflow/react';
 import {
   ConnectionLineType,
   FlowingerCanvas,
@@ -9,6 +10,7 @@ import {
   Position,
   ViewportPortal,
   useEdges,
+  useEdgesData,
   useKeyPress,
   useNodeConnections,
   useNodes,
@@ -143,6 +145,110 @@ describe('useKeyPress', () => {
     // An extra modifier is a different combination.
     key({ key: 's', metaKey: true, shiftKey: true });
     expect(out(container)).toBe('false');
+  });
+
+  describe('a combination pressed again', () => {
+    /** Mounts a hook under a counter of the times it went from up to down, as an effect in an app sees it. */
+    const counting = (hook: (code: string | string[]) => boolean, code: string | string[]) => {
+      const seen = { presses: 0 };
+      function Count() {
+        const pressed = hook(code);
+        useEffect(() => {
+          if (pressed) seen.presses += 1;
+        }, [pressed]);
+        return null;
+      }
+      return { seen, ...render(<Count />) };
+    };
+    const z = (extra: KeyboardEventInit = {}) => key({ key: 'z', code: 'KeyZ', metaKey: true, ...extra });
+
+    it('counts each time with ⌘ held, when macOS sends no keyup for the key — as React Flow’s does', () => {
+      for (const hook of [useKeyPress, useReactFlowsKeyPress]) {
+        const { seen, unmount } = counting(hook, ['Meta+z', 'Control+z']);
+        key({ key: 'Meta', code: 'MetaLeft', metaKey: true });
+        z();
+        expect(seen.presses).toBe(1);
+        z();
+        z();
+        expect(seen.presses).toBe(3);
+        keyUp({ key: 'Meta', code: 'MetaLeft' });
+        key({ key: 'Meta', code: 'MetaLeft', metaKey: true });
+        z();
+        expect(seen.presses).toBe(4);
+        keyUp({ key: 'Meta', code: 'MetaLeft' });
+        unmount();
+      }
+    });
+
+    it('counts a key held down once, however often it repeats', () => {
+      for (const hook of [useKeyPress, useReactFlowsKeyPress]) {
+        const { seen, unmount } = counting(hook, 'Meta+z');
+        key({ key: 'Meta', code: 'MetaLeft', metaKey: true });
+        z();
+        z({ repeat: true });
+        z({ repeat: true });
+        expect(seen.presses).toBe(1);
+        keyUp({ key: 'Meta', code: 'MetaLeft' });
+        unmount();
+      }
+    });
+  });
+
+  describe('a modifier whose keyup never comes', () => {
+    const watching = (hook: (code: string | string[]) => boolean, code: string | string[]) => {
+      const now = { pressed: false };
+      function Watch() {
+        now.pressed = hook(code);
+        return null;
+      }
+      return { now, ...render(<Watch />) };
+    };
+    const mouse = { pointerType: 'mouse', bubbles: true };
+    const events: [string, () => void, boolean][] = [
+      ['another key', () => key({ key: 'b', code: 'KeyB' }), false],
+      ['a mouse press', () => fireEvent(document.body, new PointerEvent('pointerdown', mouse)), false],
+      ['a wheel', () => fireEvent.wheel(document.body), false],
+      ['a mouse press with it held', () => fireEvent(document.body, new PointerEvent('pointerdown', { ...mouse, shiftKey: true })), true],
+      ['a wheel with it held', () => fireEvent.wheel(document.body, { shiftKey: true }), true],
+      ['a touch, which does not say', () => fireEvent(document.body, new PointerEvent('pointerdown', { ...mouse, pointerType: 'touch' })), true],
+    ];
+    it.each(events)('after %s, is as React Flow’s is', (_name, send, still) => {
+      for (const hook of [useKeyPress, useReactFlowsKeyPress]) {
+        const { now, unmount } = watching(hook, 'Shift');
+        key({ key: 'Shift', code: 'ShiftLeft', shiftKey: true });
+        expect(now.pressed).toBe(true);
+        send();
+        expect(now.pressed).toBe(still);
+        unmount();
+      }
+    });
+
+    it('is let go before the handlers of the event that says so, even one that is stopped on the way', () => {
+      const { now } = watching(useKeyPress, 'Shift');
+      key({ key: 'Shift', code: 'ShiftLeft', shiftKey: true });
+      let seen: boolean | undefined;
+      const stop = (e: Event) => {
+        seen = now.pressed;
+        e.stopPropagation();
+      };
+      document.body.addEventListener('wheel', stop);
+      fireEvent.wheel(document.body);
+      document.body.removeEventListener('wheel', stop);
+      expect(seen).toBe(false);
+    });
+
+    it('goes for a combination too, and leaves a plain key alone', () => {
+      const combo = watching(useKeyPress, 'Meta+k');
+      key({ key: 'k', code: 'KeyK', metaKey: true });
+      expect(combo.now.pressed).toBe(true);
+      fireEvent.wheel(document.body);
+      expect(combo.now.pressed).toBe(false);
+      combo.unmount();
+      const plain = watching(useKeyPress, 'Space');
+      key({ key: ' ', code: 'Space' });
+      fireEvent.wheel(document.body);
+      expect(plain.now.pressed).toBe(true);
+    });
   });
 
   it('lets go when any modifier of a combination is released', () => {
@@ -382,6 +488,83 @@ describe('useNodes, useEdges, useNodesData', () => {
       expect(getByTestId('one').textContent).toBe('{"n":2}');
       expect(renders.one).toBeGreaterThan(settled.one);
     });
+  });
+});
+
+describe('useEdgesData', () => {
+  const edge = (id: string, extra: Partial<Edge> = {}): Edge => ({ id, source: 'a', target: 'b', ...extra });
+  const renders = { one: 0, many: 0 };
+  // Memoised, as for useNodesData: only the hook can re-render them.
+  const One = memo(function One() {
+    renders.one += 1;
+    const d = useEdgesData('ab');
+    return <output data-testid="one">{d ? JSON.stringify(d) : 'none'}</output>;
+  });
+  const Many = memo(function Many() {
+    renders.many += 1;
+    return <output data-testid="many">{useEdgesData(['bc', 'ab', 'nope']).map((e) => e.id).join(',')}</output>;
+  });
+  afterEach(() => {
+    renders.one = 0;
+    renders.many = 0;
+  });
+  const ui = (edges: Edge[]) => (
+    <FlowingerCanvas nodes={abc()} edges={edges}>
+      <One />
+      <Many />
+    </FlowingerCanvas>
+  );
+
+  it('gives an edge’s id, type and data; a list keeps the order asked for and drops the missing', () => {
+    const { getByTestId } = render(ui([edge('ab', { type: 'step', data: { n: 1 } }), edge('bc')]));
+    expect(getByTestId('one').textContent).toBe('{"id":"ab","type":"step","data":{"n":1}}');
+    expect(getByTestId('many').textContent).toBe('bc,ab');
+  });
+
+  it('follows a change to the data or type, an edge going, and nothing else', () => {
+    const data = { n: 1 };
+    const bc = edge('bc');
+    const { getByTestId, rerender } = render(ui([edge('ab', { data }), bc]));
+    const settled = { ...renders };
+    // Re-created, selected and restyled, with the very same data.
+    rerender(ui([edge('ab', { data, selected: true, style: { stroke: 'red' } }), { ...bc }]));
+    expect(renders).toEqual(settled);
+    rerender(ui([edge('ab', { data: { n: 2 } }), bc]));
+    expect(getByTestId('one').textContent).toContain('"n":2');
+    rerender(ui([edge('ab', { data, type: 'step' }), bc]));
+    expect(getByTestId('one').textContent).toContain('"type":"step"');
+    rerender(ui([bc]));
+    expect(getByTestId('one').textContent).toBe('none');
+    expect(getByTestId('many').textContent).toBe('bc');
+  });
+
+  it('answers as React Flow’s does: one, missing, a list, an id given twice, none', () => {
+    const asked = ['ab', 'nope', ['bc', 'nope', 'ab'], ['ab', 'ab'], []];
+    const answers = (hook: (target: never) => unknown) => {
+      const got: unknown[] = [];
+      function Probe() {
+        asked.forEach((target, i) => {
+          got[i] = hook(target as never);
+        });
+        return null;
+      }
+      return { got, Probe };
+    };
+    const edges = [edge('ab', { type: 'step', data: { n: 1 } }), edge('bc')];
+    const ours = answers(useEdgesData);
+    const theirs = answers(useReactFlowsEdgesData);
+    render(
+      <FlowingerCanvas nodes={abc()} edges={edges}>
+        <ours.Probe />
+      </FlowingerCanvas>,
+    );
+    render(
+      <ReactFlow nodes={abc() as never} edges={edges as never}>
+        <theirs.Probe />
+      </ReactFlow>,
+    );
+    expect(theirs.got[0]).toEqual({ id: 'ab', type: 'step', data: { n: 1 } }); // it did read them
+    expect(ours.got).toEqual(theirs.got);
   });
 });
 

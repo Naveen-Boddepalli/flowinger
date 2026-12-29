@@ -1,9 +1,18 @@
 ---
-// Starlight's <head>, plus the site's small motion script (the reveal fallback in scripts/reveal.ts).
+// Starlight's <head>, plus inline cross-document view-transition opt-in and render blocking until the main
+// heading is parsed (so transitions never snapshot a half-parsed page), and the reveal fallback script.
 import Default from '@astrojs/starlight/components/Head.astro';
 ---
 
 <Default />
+<style is:inline>
+  @media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+      navigation: auto;
+    }
+  }
+</style>
+<link rel="expect" href="#_top" blocking="render" />
 <script>
   import '../scripts/reveal.ts';
 </script>

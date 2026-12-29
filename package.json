@@ -1,6 +1,6 @@
 {
   "name": "flowinger",
-  "version": "2.2.0",
+  "version": "2.3.2",
   "description": "A small, dependency-free React Flow alternative: a node-graph and flowchart renderer for React with React Flow's API, ~18.5 kB gzipped core, SSR, and free undo/redo, export and smart edges",
   "keywords": [
     "react",
@@ -147,7 +147,7 @@
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.5",
     "@vitejs/plugin-react": "^6.1.1",
-    "@xyflow/react": "13.0.2",
+    "@xyflow/react": "13.1.0",
     "jsdom": "^31.0.1",
     "publint": "^0.3.25",
     "react": "^19.2.8",

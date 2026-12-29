@@ -238,6 +238,25 @@ describe('intersection', () => {
     expect(isRectIntersecting({ x: 0, y: 0, width: 10, height: 10 }, { x: 10, y: 0, width: 10, height: 10 })).toBe(false);
     expect(store.instance.isNodeIntersecting({ id: 'missing' }, { x: 0, y: 0, width: 1, height: 1 })).toBe(false);
   });
+
+  it('a rectangle with no size meets nothing: far away, inside, or as the area', () => {
+    const { instance } = setup();
+    const area = { x: 0, y: 0, width: 60, height: 30 };
+    for (const partially of [true, false]) {
+      for (const at of [10, 900]) {
+        const point = { x: at, y: at, width: 0, height: 0 };
+        expect(instance.isNodeIntersecting(point, area, partially)).toBe(false);
+        expect(instance.isNodeIntersecting({ ...point, width: 20 }, area, partially)).toBe(false); // a line
+        expect(instance.getIntersectingNodes(point, partially)).toEqual([]);
+      }
+    }
+    const { store } = mounted();
+    store.setNodes([node('flat', 10, 10, 0, 0), node('sized', 10, 10)]);
+    for (const partially of [true, false]) {
+      const met = store.instance.getIntersectingNodes({ x: 0, y: 0, width: 1000, height: 1000 }, partially);
+      expect(met.map((n) => n.id)).toEqual(['sized']);
+    }
+  });
 });
 
 describe('editing the graph reports changes', () => {

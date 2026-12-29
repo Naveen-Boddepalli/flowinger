@@ -19,7 +19,13 @@ export interface NodeData {
   data: Node['data'];
 }
 
-const sameData = (a: readonly NodeData[], b: readonly NodeData[]): boolean =>
+export interface EdgeData {
+  id: string;
+  type: string | undefined;
+  data: Edge['data'];
+}
+
+const sameData = (a: readonly (NodeData | EdgeData)[], b: readonly (NodeData | EdgeData)[]): boolean =>
   a.length === b.length && a.every((n, i) => n.id === b[i]?.id && n.type === b[i]?.type && n.data === b[i]?.data);
 
 /**
@@ -36,6 +42,26 @@ export function useNodesData(target: string | readonly string[]): NodeData | Nod
       ids.flatMap((id) => {
         const n = s.nodes.find((x) => x.id === id);
         return n ? [{ id: n.id, type: n.type, data: n.data }] : [];
+      }),
+    sameData,
+  );
+  return typeof target === 'string' ? (found[0] ?? null) : found;
+}
+
+/**
+ * The `data` of one edge, or of several — `useNodesData`, for edges. Re-renders only when *that* changes, not
+ * when an edge is selected or restyled. An edge that is not there is `null` (one id) or left out (a list), and
+ * an id given twice is answered once, as React Flow does.
+ */
+export function useEdgesData(id: string): EdgeData | null;
+export function useEdgesData(ids: readonly string[]): EdgeData[];
+export function useEdgesData(target: string | readonly string[]): EdgeData | EdgeData[] | null {
+  const ids = typeof target === 'string' ? [target] : [...new Set(target)];
+  const found = useStore(
+    (s) =>
+      ids.flatMap((id) => {
+        const e = s.edges.find((x) => x.id === id);
+        return e ? [{ id: e.id, type: e.type, data: e.data }] : [];
       }),
     sameData,
   );
