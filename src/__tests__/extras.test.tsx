@@ -1,7 +1,7 @@
 import { memo, useEffect, useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render } from '@testing-library/react';
-import { ReactFlow, useEdgesData as useReactFlowsEdgesData } from '@xyflow/react';
+import { ReactFlow, useEdgesData as useReactFlowsEdgesData, useKeyPress as useReactFlowsKeyPress } from '@xyflow/react';
 import {
   ConnectionLineType,
   FlowingerCanvas,
@@ -145,6 +145,53 @@ describe('useKeyPress', () => {
     // An extra modifier is a different combination.
     key({ key: 's', metaKey: true, shiftKey: true });
     expect(out(container)).toBe('false');
+  });
+
+  describe('a combination pressed again', () => {
+    /** Mounts a hook under a counter of the times it went from up to down, as an effect in an app sees it. */
+    const counting = (hook: (code: string | string[]) => boolean, code: string | string[]) => {
+      const seen = { presses: 0 };
+      function Count() {
+        const pressed = hook(code);
+        useEffect(() => {
+          if (pressed) seen.presses += 1;
+        }, [pressed]);
+        return null;
+      }
+      return { seen, ...render(<Count />) };
+    };
+    const z = (extra: KeyboardEventInit = {}) => key({ key: 'z', code: 'KeyZ', metaKey: true, ...extra });
+
+    it('counts each time with ⌘ held, when macOS sends no keyup for the key — as React Flow’s does', () => {
+      for (const hook of [useKeyPress, useReactFlowsKeyPress]) {
+        const { seen, unmount } = counting(hook, ['Meta+z', 'Control+z']);
+        key({ key: 'Meta', code: 'MetaLeft', metaKey: true });
+        z();
+        expect(seen.presses).toBe(1);
+        z();
+        z();
+        expect(seen.presses).toBe(3);
+        keyUp({ key: 'Meta', code: 'MetaLeft' });
+        key({ key: 'Meta', code: 'MetaLeft', metaKey: true });
+        z();
+        expect(seen.presses).toBe(4);
+        keyUp({ key: 'Meta', code: 'MetaLeft' });
+        unmount();
+      }
+    });
+
+    it('counts a key held down once, however often it repeats', () => {
+      for (const hook of [useKeyPress, useReactFlowsKeyPress]) {
+        const { seen, unmount } = counting(hook, 'Meta+z');
+        key({ key: 'Meta', code: 'MetaLeft', metaKey: true });
+        z();
+        z({ repeat: true });
+        z({ repeat: true });
+        expect(seen.presses).toBe(1);
+        keyUp({ key: 'Meta', code: 'MetaLeft' });
+        unmount();
+      }
+    });
   });
 
   it('lets go when any modifier of a combination is released', () => {

@@ -60,9 +60,13 @@ export const editingFeature: Feature<EditingApi> = {
       ctx.emitEdgeChanges(changes);
     };
 
+    /** A rectangle with no size meets nothing here. Culling and the selection box keep one: a node not yet measured. */
+    const meets = (rect: Rect, area: Rect, partially: boolean) =>
+      rect.width * rect.height > 0 && isRectIntersecting(rect, area, partially);
+
     const isNodeIntersecting: EditingApi['isNodeIntersecting'] = (target, area: Rect, partially = true) => {
       const rect = ctx.rectOf(target);
-      return rect ? isRectIntersecting(rect, area, partially) : false;
+      return rect ? meets(rect, area, partially) : false;
     };
 
     const getIntersectingNodes: EditingApi['getIntersectingNodes'] = (target, partially = true, among?: Node[]) => {
@@ -72,7 +76,7 @@ export const editingFeature: Feature<EditingApi> = {
       return (among ?? ctx.snapshotNodes()).filter((n) => {
         if (n.id === self) return false;
         const other = ctx.rectOf(n);
-        return other !== null && isRectIntersecting(other, rect, partially);
+        return other !== null && meets(other, rect, partially);
       });
     };
 

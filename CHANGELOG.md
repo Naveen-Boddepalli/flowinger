@@ -8,6 +8,22 @@ API; each change that did is listed under **Changed**.
 The design notes behind each release — what was measured, what was tried and dropped — are in
 [`plan.md`](plan.md).
 
+## [Unreleased]
+
+### Fixed
+
+Three behaviours React Flow 13.1.0 fixed and Flowinger shared, each now tested against React Flow's own:
+
+- **`useKeyPress` missed a combination pressed again with ⌘ held.** macOS sends no `keyup` for the `z` of ⌘Z until ⌘
+  is let go, so `useKeyPress('Meta+z')` stayed true and an undo ran once however often Z was pressed. It now goes
+  false and true again for each press; a key held down and repeating still counts once.
+- **`ariaLabelConfig`'s two node descriptions were the wrong way round**, as in React Flow up to 13.0.
+  `node.a11yDescription.default` is now what a screen reader hears while the keyboard moves nodes, and
+  `node.a11yDescription.keyboardDisabled` with `disableKeyboardA11y`. The built-in English is what it was. **If you
+  set either and had swapped them to get the right one, swap them back.**
+- **A node or rectangle with no size met every area** in `isNodeIntersecting` and `getIntersectingNodes`, wherever it
+  was. It meets none now. `isRectIntersecting`, culling and the selection box are unchanged.
+
 ## [2.3.0] - 2026-12-29
 
 **The bridge to 3.0**, whose one breaking change is `MiniMap` taking React Flow 13's defaults. What it will change is
@@ -30,7 +46,7 @@ And `useEdgesData`, the one name React Flow 13.1 added. Nothing breaks.
 ### Changed
 
 - **`@xyflow/react` 13.1.0** is what the oracle tests and the audit read (it was 13.0.2). Three behaviours 13.1.0
-  changed are not followed yet; [Coverage](docs/react-flow-coverage.md#not-yet-followed) lists them. The benchmarks
+  changed are not followed yet; the next release does. The benchmarks
   are still those measured against 13.0.2.
 - **The size figures are what an app ships.** `pnpm size` (and `size-dist`, `size-features`, `size-map`) built the
   measured bundle in Vite's library mode, which leaves an ES build's whitespace and comments in so a later bundler can

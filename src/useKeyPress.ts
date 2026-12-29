@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { MODIFIER, parts as partsOf, type Modifiers } from './keys.ts';
 import { isEditable } from './pointer.ts';
 
@@ -44,7 +45,8 @@ const matches = (e: KeyboardEvent, c: Combo): boolean => {
  * Whether a key (or a combination — `'Meta+s'`, `'Shift+ArrowUp'`) is held. Give
  * a list and any of them counts; `null` never matches. Matches `KeyboardEvent.key`
  * or `.code`, ignoring case. False on the server, and on losing focus — a key
- * released in another window is not seen.
+ * released in another window is not seen. A combination pressed again counts again, though macOS never says
+ * the `z` of `Meta+z` was let go while ⌘ is held: it goes false, then true.
  */
 export function useKeyPress(
   keyCode: string | readonly string[] | null,
@@ -59,25 +61,43 @@ export function useKeyPress(
     const el = target === undefined ? document : target;
     if (!el) return;
 
+    /** The keys that completed a combination and have not been seen let go. */
+    const held = new Set<string>();
+    const idOf = (e: KeyboardEvent) => (e.code || e.key).toLowerCase();
+
     const down = (event: Event) => {
       const e = event as KeyboardEvent;
       const modified = e.ctrlKey || e.metaKey || e.altKey;
       // Typing in a field is not a shortcut — unless it is a modified one, and the caller allows that.
       if (isEditable(e.target ?? el) && !(actInsideInputWithModifier && modified)) return;
-      if (combos.some((c) => matches(e, c))) setPressed(true);
+      if (!combos.some((c) => matches(e, c))) return;
+      // Down again without being let go, and not the key repeating: its keyup was lost. Rendered at once, or
+      // React would batch the two into no change.
+      if (!e.repeat && held.has(idOf(e))) {
+        flushSync(() => {
+          setPressed(false);
+        });
+      }
+      held.add(idOf(e));
+      setPressed(true);
     };
     const up = (event: Event) => {
       const e = event as KeyboardEvent;
       const key = e.key.toLowerCase();
       const code = e.code.toLowerCase();
+      held.delete(idOf(e));
       // Released: the key that completes a combination, or one of the modifiers it needed.
       const released = combos.some((c) => {
         const flag = flagOf(key);
         return key === c.key || code === c.key || (flag !== undefined && c[flag]);
       });
-      if (released) setPressed(false);
+      if (released) {
+        held.clear();
+        setPressed(false);
+      }
     };
     const blur = () => {
+      held.clear();
       setPressed(false);
     };
     el.addEventListener('keydown', down);

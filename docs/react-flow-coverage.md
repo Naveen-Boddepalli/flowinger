@@ -53,18 +53,6 @@ says which, once, in development ([Features](features.md)). New ones: `a11yFeatu
 `colorModeFeature`, `selectionRectFeature`, `zoomKeyFeature`, `smoothFeature` and `debugFeature`, all in
 `FlowingerCanvas`.
 
-## Not yet followed
-
-React Flow 13.1.0 also changed behaviour behind names it already had. Three of those changes are not in Flowinger yet:
-
-- **`ariaLabelConfig`'s two node descriptions.** 13.1.0 stopped swapping them: `node.a11yDescription.default` is now
-  read while the keyboard moves nodes, and `node.a11yDescription.keyboardDisabled` with `disableKeyboardA11y`.
-  Flowinger still reads them the other way round, as 13.0.2 did. The built-in English is right in both.
-- **`useKeyPress('Meta+z')` pressed again with ⌘ held.** macOS sends no `keyup` for the `z`, so Flowinger reports one
-  press until ⌘ is let go; 13.1.0 reports each.
-- **A rectangle with no size** counts as intersecting any area in `isNodeIntersecting` and `getIntersectingNodes`;
-  in 13.1.0 it does not.
-
 ## Differences on purpose
 
 - **`ReactFlowProps` and `ReactFlowInstance` are not generic.** The canvas and the instance are not, so

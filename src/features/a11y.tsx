@@ -7,9 +7,9 @@ import type { AriaLabelConfig } from '../types.ts';
 /** What assistive technology is told, in English; `ariaLabelConfig` replaces any of it. */
 const DEFAULTS = {
   'node.a11yDescription.default':
-    'Press enter or space to select a node. Press delete to remove it and escape to cancel.',
-  'node.a11yDescription.keyboardDisabled':
     'Press enter or space to select a node. You can then use the arrow keys to move the node around. Press delete to remove it and escape to cancel.',
+  'node.a11yDescription.keyboardDisabled':
+    'Press enter or space to select a node. Press delete to remove it and escape to cancel.',
   'node.a11yDescription.ariaLiveMessage': ({ direction, x, y }: { direction: string; x: number; y: number }) =>
     `Moved selected node ${direction}. New position, x: ${String(x)}, y: ${String(y)}`,
   'edge.a11yDescription.default':
@@ -45,8 +45,8 @@ function Descriptions() {
     <>
       <div id={`${id}-node-desc`} style={HIDDEN}>
         {disabled
-          ? (labels['node.a11yDescription.default'] ?? DEFAULTS['node.a11yDescription.default'])
-          : (labels['node.a11yDescription.keyboardDisabled'] ?? DEFAULTS['node.a11yDescription.keyboardDisabled'])}
+          ? (labels['node.a11yDescription.keyboardDisabled'] ?? DEFAULTS['node.a11yDescription.keyboardDisabled'])
+          : (labels['node.a11yDescription.default'] ?? DEFAULTS['node.a11yDescription.default'])}
       </div>
       <div id={`${id}-edge-desc`} style={HIDDEN}>
         {labels['edge.a11yDescription.default'] ?? DEFAULTS['edge.a11yDescription.default']}

@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render } from '@testing-library/react';
+import { ReactFlow } from '@xyflow/react';
 import {
   Controls,
   FlowingerCanvas,
@@ -8,6 +9,7 @@ import {
   MiniMap,
   Position,
   useNodesState,
+  type AriaLabelConfig,
   type Edge,
   type FlowingerProps,
   type Node,
@@ -265,17 +267,36 @@ describe('ariaLabelConfig', () => {
   });
 
   it('takes the text from the config, a part of it at a time', () => {
-    const { container } = render(
-      canvas({
-        nodes: ns,
-        elementsSelectable: true,
-        ariaLabelConfig: { 'node.a11yDescription.default': 'Pick this step' },
-      }),
-    );
-    const id = node(container, 'a').getAttribute('aria-describedby') as string;
-    const text = container.ownerDocument.getElementById(id)?.textContent ?? '';
-    // Whichever of the two descriptions applies, it is the config's where the config gave one, else the default.
-    expect(text.length).toBeGreaterThan(0);
+    const read = (disableKeyboardA11y: boolean, ariaLabelConfig: AriaLabelConfig) => {
+      const { container, unmount } = render(
+        canvas({ nodes: ns, elementsSelectable: true, disableKeyboardA11y, ariaLabelConfig }),
+      );
+      const text = container.querySelector('[id$="-node-desc"]')?.textContent;
+      unmount();
+      return text;
+    };
+    const some = { 'node.a11yDescription.default': 'Pick this step' };
+    const both = { ...some, 'node.a11yDescription.keyboardDisabled': 'Pick, but not move' };
+    expect(read(false, some)).toBe('Pick this step');
+    expect(read(true, some)).toMatch(/^Press enter or space to select a node\. Press delete/); // still the default
+    expect(read(true, both)).toBe('Pick, but not move');
+  });
+
+  it('reads the same description React Flow does, with the keyboard on and off, configured and not', () => {
+    const config = { 'node.a11yDescription.default': 'ON', 'node.a11yDescription.keyboardDisabled': 'OFF' };
+    for (const disableKeyboardA11y of [false, true]) {
+      for (const ariaLabelConfig of [undefined, config]) {
+        const ours = render(canvas({ nodes: ns, elementsSelectable: true, disableKeyboardA11y, ariaLabelConfig }));
+        const theirs = render(
+          <ReactFlow nodes={[]} disableKeyboardA11y={disableKeyboardA11y} ariaLabelConfig={ariaLabelConfig} />,
+        );
+        const said = theirs.container.querySelector('[id*="node-desc"]')?.textContent;
+        expect(said).toBeTruthy();
+        expect(ours.container.querySelector('[id$="-node-desc"]')?.textContent).toBe(said);
+        ours.unmount();
+        theirs.unmount();
+      }
+    }
   });
 
   /** The announcement is made once the move is: by the next task. */
