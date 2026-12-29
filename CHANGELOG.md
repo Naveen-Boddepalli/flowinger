@@ -8,7 +8,9 @@ API; each change that did is listed under **Changed**.
 The design notes behind each release — what was measured, what was tried and dropped — are in
 [`plan.md`](plan.md).
 
-## [Unreleased]
+## [2.3.1] - 2026-12-29
+
+**Three fixes React Flow 13.1.0 made**, now here too. Nothing breaks.
 
 ### Fixed
 

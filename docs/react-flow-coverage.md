@@ -53,6 +53,12 @@ says which, once, in development ([Features](features.md)). New ones: `a11yFeatu
 `colorModeFeature`, `selectionRectFeature`, `zoomKeyFeature`, `smoothFeature` and `debugFeature`, all in
 `FlowingerCanvas`.
 
+## Not yet followed
+
+- **A modifier whose `keyup` never arrives.** macOS can swallow it, when its screenshot tool opens for one. From
+  13.1.0 React Flow's `useKeyPress('Shift')` lets go at the next key, press or wheel that says Shift is up;
+  Flowinger's stays true until Shift is pressed and let go again, or the window loses focus.
+
 ## Differences on purpose
 
 - **`ReactFlowProps` and `ReactFlowInstance` are not generic.** The canvas and the instance are not, so

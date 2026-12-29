@@ -66,6 +66,8 @@ it.** A library nobody can find the answer to a question about is not helped by 
   takes 0.19 ms at 100,000 nodes, not 24 — and the benchmarks include 50,000 nodes culled.
 - `2.3.0` (2026-12-29): the bridge to 3.0 — a development warning for each thing 3.0 changes in `MiniMap` — and
   `useEdgesData`, the one name React Flow 13.1 added.
+- `2.3.1` (2026-12-29): three fixes React Flow 13.1.0 made — a shortcut pressed again with ⌘ held, the two node
+  descriptions in `ariaLabelConfig`, and a rectangle with no size.
 
 ## Now — be easy to try and to trust
 
