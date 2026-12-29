@@ -194,6 +194,63 @@ describe('useKeyPress', () => {
     });
   });
 
+  describe('a modifier whose keyup never comes', () => {
+    const watching = (hook: (code: string | string[]) => boolean, code: string | string[]) => {
+      const now = { pressed: false };
+      function Watch() {
+        now.pressed = hook(code);
+        return null;
+      }
+      return { now, ...render(<Watch />) };
+    };
+    const mouse = { pointerType: 'mouse', bubbles: true };
+    const events: [string, () => void, boolean][] = [
+      ['another key', () => key({ key: 'b', code: 'KeyB' }), false],
+      ['a mouse press', () => fireEvent(document.body, new PointerEvent('pointerdown', mouse)), false],
+      ['a wheel', () => fireEvent.wheel(document.body), false],
+      ['a mouse press with it held', () => fireEvent(document.body, new PointerEvent('pointerdown', { ...mouse, shiftKey: true })), true],
+      ['a wheel with it held', () => fireEvent.wheel(document.body, { shiftKey: true }), true],
+      ['a touch, which does not say', () => fireEvent(document.body, new PointerEvent('pointerdown', { ...mouse, pointerType: 'touch' })), true],
+    ];
+    it.each(events)('after %s, is as React Flow’s is', (_name, send, still) => {
+      for (const hook of [useKeyPress, useReactFlowsKeyPress]) {
+        const { now, unmount } = watching(hook, 'Shift');
+        key({ key: 'Shift', code: 'ShiftLeft', shiftKey: true });
+        expect(now.pressed).toBe(true);
+        send();
+        expect(now.pressed).toBe(still);
+        unmount();
+      }
+    });
+
+    it('is let go before the handlers of the event that says so, even one that is stopped on the way', () => {
+      const { now } = watching(useKeyPress, 'Shift');
+      key({ key: 'Shift', code: 'ShiftLeft', shiftKey: true });
+      let seen: boolean | undefined;
+      const stop = (e: Event) => {
+        seen = now.pressed;
+        e.stopPropagation();
+      };
+      document.body.addEventListener('wheel', stop);
+      fireEvent.wheel(document.body);
+      document.body.removeEventListener('wheel', stop);
+      expect(seen).toBe(false);
+    });
+
+    it('goes for a combination too, and leaves a plain key alone', () => {
+      const combo = watching(useKeyPress, 'Meta+k');
+      key({ key: 'k', code: 'KeyK', metaKey: true });
+      expect(combo.now.pressed).toBe(true);
+      fireEvent.wheel(document.body);
+      expect(combo.now.pressed).toBe(false);
+      combo.unmount();
+      const plain = watching(useKeyPress, 'Space');
+      key({ key: ' ', code: 'Space' });
+      fireEvent.wheel(document.body);
+      expect(plain.now.pressed).toBe(true);
+    });
+  });
+
   it('lets go when any modifier of a combination is released', () => {
     const cases: [string, string, string][] = [
       ['Ctrl+k', 'ctrlKey', 'Control'],

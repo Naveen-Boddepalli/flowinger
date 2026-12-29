@@ -8,6 +8,15 @@ API; each change that did is listed under **Changed**.
 The design notes behind each release — what was measured, what was tried and dropped — are in
 [`plan.md`](plan.md).
 
+## [Unreleased]
+
+### Fixed
+
+- **`useKeyPress` could stay true for a modifier that was no longer held.** macOS can swallow a modifier's `keyup`
+  (opening its screenshot tool does), and `useKeyPress('Shift')` then stayed true until Shift was pressed again or
+  the window lost focus. It now lets go at the next key, mouse press or wheel that says the modifier is up, as React
+  Flow's does from 13.1.0.
+
 ## [2.3.1] - 2026-12-29
 
 **Three fixes React Flow 13.1.0 made**, now here too. Nothing breaks.
