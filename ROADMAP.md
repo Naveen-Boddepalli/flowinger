@@ -64,6 +64,8 @@ it.** A library nobody can find the answer to a question about is not helped by 
   Flowinger's at every size (at 10,000 nodes 44 ms a move against 47; it was 68 against 49).
 - `2.2.0` (2026-11-28): culling asks a grid what is near the view — the pass a pan runs when it leaves the region
   takes 0.19 ms at 100,000 nodes, not 24 — and the benchmarks include 50,000 nodes culled.
+- `2.3.0` (2026-12-29): the bridge to 3.0 — a development warning for each thing 3.0 changes in `MiniMap` — and
+  `useEdgesData`, the one name React Flow 13.1 added.
 
 ## Now — be easy to try and to trust
 
@@ -81,7 +83,7 @@ it.** A library nobody can find the answer to a question about is not helped by 
 
 ## Next
 
-Flowinger *names* every export and prop of React Flow 13.0.2 (220 of 220 exports, 118 of 118 props) and **every
+Flowinger *names* every export and prop of React Flow 13.1.0 (221 of 221 exports, 118 of 118 props) and **every
 one does something** (301 of 301 members counted by `node scripts/audit-react-flow.mjs`, which counts a name that
 compiles and does nothing apart; there are none), and it keeps every name of 12's. What is left is speed, and proof:
 

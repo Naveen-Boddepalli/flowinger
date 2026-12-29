@@ -8,14 +8,17 @@ API; each change that did is listed under **Changed**.
 The design notes behind each release — what was measured, what was tried and dropped — are in
 [`plan.md`](plan.md).
 
-## [2.3.0] - Unreleased
+## [2.3.0] - 2026-12-29
 
 **The bridge to 3.0**, whose one breaking change is `MiniMap` taking React Flow 13's defaults. What it will change is
-said in development, once a page each, ending with *See "Upgrading to 3.0"*. Nothing an app sees changes, and nothing
-reaches a production build.
+said in development, once a page each, ending with *See "Upgrading to 3.0"*; none of it reaches a production build.
+And `useEdgesData`, the one name React Flow 13.1 added. Nothing breaks.
 
 ### Added
 
+- **`useEdgesData(id | ids)`**, as React Flow 13.1.0 has it: the `id`, `type` and `data` of one edge (`null` if it is
+  not there) or of several (the missing left out), re-rendering only when one of those changes, not when an edge is
+  selected or restyled. With it Flowinger names all 221 of 13.1.0's exports. The type it gives is `EdgeData`.
 - **What 3.0 changes, said in development**, once a page each, as 1.1 did for 2.0 and as the stability page promises
   of the release before a major one. Each message ends with *See "Upgrading to 3.0"* and the guide's address. They
   are: a `<MiniMap>` without `position` (pinned to the canvas's bottom right in 3.0; to keep it where it is, nothing
@@ -26,6 +29,9 @@ reaches a production build.
 
 ### Changed
 
+- **`@xyflow/react` 13.1.0** is what the oracle tests and the audit read (it was 13.0.2). Three behaviours 13.1.0
+  changed are not followed yet; [Coverage](docs/react-flow-coverage.md#not-yet-followed) lists them. The benchmarks
+  are still those measured against 13.0.2.
 - **The size figures are what an app ships.** `pnpm size` (and `size-dist`, `size-features`, `size-map`) built the
   measured bundle in Vite's library mode, which leaves an ES build's whitespace and comments in so a later bundler can
   read its pure annotations; an app's production build takes them out. The scripts now minify the output's whitespace

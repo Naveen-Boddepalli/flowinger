@@ -12,12 +12,12 @@ geometry and its whole end-to-end suite passing), and has since grown to name al
 
 ## The numbers
 
-Measured against `@xyflow/react` 13.0.2's own type declarations
+Measured against `@xyflow/react` 13.1.0's own type declarations
 (`node scripts/audit-react-flow.mjs <path to its dist/index.d.ts> --strict`, after `pnpm build`; CI runs it):
 
 | | React Flow has | Flowinger **names** | …and **does** |
 |---|---|---|---|
-| Exports (components, hooks, functions, types) | 220 | **220** | — |
+| Exports (components, hooks, functions, types) | 221 | **221** | — |
 | `ReactFlow` props | 118 | **118** | **118** |
 | Instance (`useReactFlow()`) | 32 | **32** | 32 |
 | `Node`, `Edge`, `NodeProps`, `EdgeProps` fields | 22 / 20 / 13 / 20 | **all** | all |
@@ -29,7 +29,7 @@ Measured against `@xyflow/react` 13.0.2's own type declarations
 React Flow 13 added its split store hooks, its changesets, its names for the kinds of change, `forceColorMode` and
 the instance's `changeParent`, and dropped a few of 12's names (`useStore`, `applyNodeChanges`, `colorMode`…); next.3 added `useEqualSelector` and
 dropped `nodeClickDistance`, `getHandleConnections` and `HandleConnection`; 13.0.0 renamed `paneClickDistance`
-`paneDragThreshold`.
+`paneDragThreshold`; 13.1.0 added `useEdgesData`.
 Flowinger keeps those too, so against **React Flow 12.11.6** it still names **210 of 210 exports** and **302 of
 302 members**, each doing something. A weekly job (`.github/workflows/react-flow-next.yml`) runs the audit against
 `@xyflow/react@latest`, and `@next` when that is ahead of it, so what React Flow changes is seen the week it lands.
@@ -52,6 +52,18 @@ Most of what did nothing in the first measurement is a *feature* — a prop that
 says which, once, in development ([Features](features.md)). New ones: `a11yFeature`, `stackingFeature`,
 `colorModeFeature`, `selectionRectFeature`, `zoomKeyFeature`, `smoothFeature` and `debugFeature`, all in
 `FlowingerCanvas`.
+
+## Not yet followed
+
+React Flow 13.1.0 also changed behaviour behind names it already had. Three of those changes are not in Flowinger yet:
+
+- **`ariaLabelConfig`'s two node descriptions.** 13.1.0 stopped swapping them: `node.a11yDescription.default` is now
+  read while the keyboard moves nodes, and `node.a11yDescription.keyboardDisabled` with `disableKeyboardA11y`.
+  Flowinger still reads them the other way round, as 13.0.2 did. The built-in English is right in both.
+- **`useKeyPress('Meta+z')` pressed again with ⌘ held.** macOS sends no `keyup` for the `z`, so Flowinger reports one
+  press until ⌘ is let go; 13.1.0 reports each.
+- **A rectangle with no size** counts as intersecting any area in `isNodeIntersecting` and `getIntersectingNodes`;
+  in 13.1.0 it does not.
 
 ## Differences on purpose
 

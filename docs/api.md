@@ -169,7 +169,8 @@ effect's dependencies; `onInit` hands you the same one.
   `deleteElements`).
 
 **Hooks**: `useKeyPress('Meta+s')` (a key, a combination, or a list; ignores typing in fields unless modified),
-`useOnSelectionChange({ onChange })`, `useNodesData(id | ids)` (re-renders only when that `data` changes),
+`useOnSelectionChange({ onChange })`, `useNodesData(id | ids)` and `useEdgesData(id | ids)` (re-render
+only when that `data` changes),
 `useNodeConnections({ id, handleType, handleId, onConnect, onDisconnect })`, `useNodes()`, `useEdges()`,
 `useNodesInitialized()` and `useNodeId()`.
 
