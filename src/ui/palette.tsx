@@ -138,7 +138,9 @@ export function NodePalette({
   useEffect(() => {
     if (!drag?.moved) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setDrag(null);
+      if (e.key !== 'Escape') return;
+      dragged.current = true; // still held: letting go of it is not a click on the item either
+      setDrag(null);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -146,6 +148,7 @@ export function NodePalette({
 
   const onPointerDown = (item: PaletteItem) => (e: ReactPointerEvent<HTMLButtonElement>) => {
     if (e.button !== 0) return;
+    dragged.current = false;
     capture(e.currentTarget, e.pointerId);
     const p = { x: e.clientX, y: e.clientY };
     setDrag({ item, pointerId: e.pointerId, start: p, at: p, moved: false });
@@ -158,6 +161,9 @@ export function NodePalette({
     setDrag({ ...d, at, moved });
   };
   const onPointerUp = (e: ReactPointerEvent<HTMLButtonElement>) => {
+    // The click comes in the same task as this, or — in some browsers, some of the time — not at all: then the next
+    // Enter on the item must not be taken for it.
+    setTimeout(() => (dragged.current = false), 0);
     const d = dragRef.current;
     if (!d || d.pointerId !== e.pointerId) return;
     setDrag(null);
@@ -198,8 +204,7 @@ export function NodePalette({
             onPointerCancel={() => setDrag(null)}
             // A drag ends in pointerup; a press that did not move, or Enter and Space, end here.
             onClick={() => {
-              if (dragged.current) dragged.current = false;
-              else addInView(item);
+              if (!dragged.current) addInView(item);
             }}
             style={{
               display: 'flex',

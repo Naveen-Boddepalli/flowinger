@@ -83,8 +83,15 @@ describe('flowinger/ui: NodePalette', () => {
     expect(document.querySelector('.flowinger-ui-palette-ghost')).toBeNull();
     await act(async () => {
       pointer('pointerUp', task, 300, 300);
+      fireEvent.click(task); // the item had the pointer: a browser makes the release a click on it
     });
     expect(latest).toHaveLength(0);
+    // …which is over by the time of the next one, whether or not a browser sent it.
+    await act(async () => new Promise((r) => setTimeout(r, 5)));
+    await act(async () => {
+      fireEvent.click(task);
+    });
+    expect(latest).toHaveLength(1);
   });
 
   it('adds in the middle of the view on a click or Enter, each a little further down, ids unique', async () => {
