@@ -74,6 +74,9 @@ takes React Flow's defaults. [Upgrading to 3.0](docs/upgrading.md#upgrading-to-3
 
 ### Fixed
 
+- **`exportCanvasToSvg` escapes what it is given.** `backgroundColor` and the theme's variables were written into the
+  SVG as they were, so a value from someone you do not trust could add markup, a script included, to an SVG then put
+  in a page or opened as a file. PNG export was not affected. `printCanvas`, new here, is held to the same.
 - **`takeSnapshot` passed straight in as a handler threw.** `onFocus={takeSnapshot}`, or `onNodeDragStart={takeSnapshot}`
   as React Flow Pro's own examples write it, handed it an event, which it took for the state to save and failed to
   copy. It now saves only a `{ nodes, edges }` it is given, and the graph as it stands for anything else. Found

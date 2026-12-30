@@ -100,6 +100,36 @@ describe('printDocument and printCanvas', () => {
     }
   });
 
+  it('exports an SVG that nothing it is given adds markup to, as a file or put in a page', async () => {
+    const out = '"/></STYLE><script>bad()</script><rect fill="red';
+    const sheet = document.createElement('style');
+    sheet.textContent = `.x::after { content: '${out}'; }`;
+    document.head.append(sheet);
+    try {
+      const { container } = draw();
+      const computed = window.getComputedStyle.bind(window);
+      vi.spyOn(window, 'getComputedStyle').mockImplementation((el, pseudo) => {
+        const style = computed(el, pseudo);
+        const read = style.getPropertyValue.bind(style);
+        style.getPropertyValue = (name) => (name === '--flowinger-text' ? `'${out}'` : read(name));
+        return style;
+      });
+      const svg = await exportCanvasToSvg(container.firstElementChild as HTMLElement, {
+        backgroundColor: out,
+        width: `300${out}` as unknown as number, // plain JavaScript can
+      });
+      for (const type of ['image/svg+xml', 'text/html'] as const) {
+        const doc = new DOMParser().parseFromString(svg, type);
+        expect(doc.querySelector('parsererror')).toBeNull();
+        expect(doc.querySelectorAll('script')).toHaveLength(0);
+        expect(doc.querySelector('rect')?.getAttribute('fill')).toBe(out);
+        expect(doc.querySelector('.react-flow__node')?.textContent).toContain('Hello <b>');
+      }
+    } finally {
+      sheet.remove();
+    }
+  });
+
   it('prints on the background it is given', () => {
     const { container } = draw();
     const root = container.firstElementChild as HTMLElement;

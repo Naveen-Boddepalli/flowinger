@@ -84,6 +84,12 @@ function keepInExport(el: HTMLElement | SVGElement): boolean {
   return !el.classList.contains('react-flow__panel') && !el.classList.contains('flowinger-controls') && !el.classList.contains('flowinger-no-export');
 }
 
+const escapeHtml = (text: string) =>
+  text.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+
+/** CSS as a `<style>`'s text: nothing in it, a string or a comment say, ends the element. */
+const inStyle = (css: string) => css.replace(/<\/(?=style)/gi, '<\\/');
+
 /** The `--flowinger-*` variables as the container resolves them, as declarations to set on a copy elsewhere. */
 function themeOf(container: HTMLElement): string {
   const computed = getComputedStyle(container);
@@ -138,8 +144,9 @@ export async function exportCanvasToSvg(
   let height = Math.ceil(bh + padding * 2);
   let scale = 1;
   if (options.width !== undefined || options.height !== undefined) {
-    width = options.width ?? width;
-    height = options.height ?? height;
+    // Numbers, whatever plain JavaScript passes: they are written into the image.
+    width = Number(options.width ?? width) || width;
+    height = Number(options.height ?? height) || height;
     scale = Math.min(Math.max(1, width - padding * 2) / bw, Math.max(1, height - padding * 2) / bh);
   }
   // Where the diagram's top-left goes: centred in the image.
@@ -154,13 +161,13 @@ export async function exportCanvasToSvg(
   });
 
   // The theme is set on an ancestor of the canvas, which the image does not have: carry what it resolves to.
-  const theme = themeOf(container);
+  const theme = escapeHtml(themeOf(container));
 
   const html = new XMLSerializer().serializeToString(clone);
-  const styles = includeStyles ? `<style><![CDATA[${pageStyles()}]]></style>` : '';
+  const styles = includeStyles ? `<style><![CDATA[${inStyle(pageStyles())}]]></style>` : '';
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${String(width)}" height="${String(height)}" viewBox="0 0 ${String(width)} ${String(height)}">
-    <rect width="100%" height="100%" fill="${backgroundColor}" />
+    <rect width="100%" height="100%" fill="${escapeHtml(backgroundColor)}" />
     <foreignObject x="0" y="0" width="${String(width)}" height="${String(height)}">
       <div xmlns="http://www.w3.org/1999/xhtml" style="position: relative; width: ${String(width)}px; height: ${String(height)}px; overflow: hidden; ${theme}">
         ${styles}
@@ -332,12 +339,6 @@ export function printLayout(
   };
 }
 
-const escapeHtml = (text: string) =>
-  text.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
-
-/** CSS as a `<style>`'s text: nothing in it, a string or a comment say, ends the element. */
-const inStyle = (css: string) => css.replace(/<\/(?=style)/gi, '<\\/');
-
 /** A colour as the browser reads it, so that it is only ever a colour; transparent if it is not one. */
 function colorOf(value: string): string {
   const { style } = document.createElement('div');
@@ -386,7 +387,7 @@ export function printDocument(container: HTMLElement | null, options: PrintOptio
     .join('\n');
   const title = escapeHtml(options.title ?? document.title);
   const styles = includeStyles ? inStyle(pageStyles()) : '';
-  const sheet = inStyle(`
+  const sheet = `
   @page { size: ${String(layout.paper.width)}mm ${String(layout.paper.height)}mm; margin: ${String(margin)}mm; }
   html, body { margin: 0; padding: 0; background: ${colorOf(backgroundColor)}; }
   body { ${themeOf(container)} -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -394,7 +395,7 @@ export function printDocument(container: HTMLElement | null, options: PrintOptio
     break-after: page; page-break-after: always; }
   .flowinger-print-page:last-child { break-after: auto; page-break-after: auto; }
   .flowinger-print-diagram { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
-`);
+`.replace(/</g, '\\3c '); // CSS's own escape: only a string given to it could hold one
   return `<!doctype html>
 <html><head><meta charset="utf-8"><title>${title}</title>
 <style>${styles}</style>
