@@ -62,6 +62,8 @@ let copies = 0;
 
 /** Copies nodes (and the edges among them) a little down and right, and selects the copies. */
 function duplicate(flow: FlowingerInstance, store: ReturnType<typeof useFlowingerStore>, nodes: Node[]) {
+  const selection = store.apiOf('selection') as SelectionApi | undefined;
+  const selected = selection !== undefined;
   const taken = new Set(flow.getNodes().map((n) => n.id));
   const fresh = (base: string, used: Set<string>) => {
     let id = `${base}-copy`;
@@ -74,19 +76,19 @@ function duplicate(flow: FlowingerInstance, store: ReturnType<typeof useFlowinge
     ...n,
     id: ids.get(n.id)!,
     position: { x: n.position.x + 20, y: n.position.y + 20 },
-    selected: false,
+    selected,
     dragging: false,
   }));
   const edgeIds = new Set(flow.getEdges().map((e) => e.id));
   const edges: Edge[] = flow
     .getEdges()
     .filter((e) => ids.has(e.source) && ids.has(e.target))
-    .map((e) => ({ ...e, id: fresh(e.id, edgeIds), source: ids.get(e.source)!, target: ids.get(e.target)!, selected: false }));
+    .map((e) => ({ ...e, id: fresh(e.id, edgeIds), source: ids.get(e.source)!, target: ids.get(e.target)!, selected }));
+  // The copies come in selected, rather than being selected once they are in: when that is depends on React's version
+  // and on when the app applies the change.
+  selection?.setSelection(new Set(), new Set());
   flow.addNodes(copiesOf);
   if (edges.length) flow.addEdges(edges);
-  const selection = store.apiOf('selection') as SelectionApi | undefined;
-  // Once the copies are in: selecting what is not there yet selects nothing.
-  queueMicrotask(() => selection?.setSelection(new Set(ids.values()), new Set(edges.map((e) => e.id))));
 }
 
 function builtIn(

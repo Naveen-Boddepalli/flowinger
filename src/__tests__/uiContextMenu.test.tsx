@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { FlowingerCanvas } from '../FlowingerCanvas.tsx';
-import { useEdgesState, useNodesState } from '../index.ts';
+import { applyEdgeChanges, applyNodeChanges, useEdgesState, useNodesState } from '../index.ts';
 import { ContextMenu, type ContextMenuProps } from '../ui/index.ts';
 import type { Edge, Node } from '../types.ts';
 
@@ -50,7 +50,6 @@ const choose = async (name: string) => {
   await act(async () => {
     fireEvent.click(screen.getByRole('menuitem', { name }));
   });
-  await act(async () => {}); // the copies' selection waits for them
 };
 
 describe('flowinger/ui: ContextMenu', () => {
@@ -71,6 +70,31 @@ describe('flowinger/ui: ContextMenu', () => {
     expect(copy?.data).toEqual({ label: 'A' });
     expect(current.nodes.filter((n) => n.selected).map((n) => n.id)).toEqual(['a-copy']);
     expect(screen.queryByRole('menu')).toBeNull();
+  });
+
+  it('Duplicate selects the copies, and only them, however late the app applies the change', async () => {
+    let nodes = initialNodes.map((n) => (n.id === 'locked' ? n : { ...n, selected: true }));
+    let edges: Edge[] = initialEdges.map((e) => ({ ...e, selected: true }));
+    const late: (() => void)[] = [];
+    const draw = () => (
+      <FlowingerCanvas
+        nodes={nodes}
+        edges={edges}
+        onNodesChange={(c) => void late.push(() => (nodes = applyNodeChanges(c, nodes)))}
+        onEdgesChange={(c) => void late.push(() => (edges = applyEdgeChanges(c, edges)))}
+        elementsSelectable
+        defaultViewport={{ x: 0, y: 0, zoom: 1 }}
+      >
+        <ContextMenu />
+      </FlowingerCanvas>
+    );
+    const { container, rerender } = render(draw());
+    await rightClick(nodeEl(container, 'a'));
+    await choose('Duplicate');
+    for (const apply of late.splice(0)) apply();
+    await act(async () => rerender(draw()));
+    expect(nodes.filter((n) => n.selected).map((n) => n.id)).toEqual(['a-copy', 'b-copy']);
+    expect(edges.filter((e) => e.selected).map((e) => e.id)).toEqual(['ab-copy']);
   });
 
   it('acts on the whole selection when the node is part of it, edges among them included', async () => {
