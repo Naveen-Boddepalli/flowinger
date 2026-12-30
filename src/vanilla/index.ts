@@ -231,6 +231,9 @@ const ARROWS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRigh
 const KEY_PAN_STEP = 50;
 const KEY_PAN_STEP_LARGE = 200;
 
+/** What a canvas's ids begin with: its own even beside a canvas from another copy of this module. */
+const uniqueId = () => `flowinger-${crypto.getRandomValues(new Uint32Array(2)).join('')}`;
+
 /** Sets an attribute, or with undefined takes it off; only when that changes something. */
 const attr = (el: Element, name: string, value: string | number | boolean | undefined) => {
   if (value === undefined) el.removeAttribute(name);
@@ -399,7 +402,7 @@ export function createFlow(container: HTMLElement, initial: CreateFlowOptions = 
   });
   root.append(viewportEl);
   // What nodes, edges and handles point at for a screen reader, and where it is told what the keyboard did.
-  const uid = `flowinger-${String(Math.random()).slice(2, 10)}`;
+  const uid = uniqueId();
   const hint = (name: string) => {
     const el = document.createElement('div');
     el.id = `${uid}-${name}`;
@@ -664,7 +667,7 @@ export function createFlow(container: HTMLElement, initial: CreateFlowOptions = 
     const key = `${m.type}|${color}|${String(m.width ?? 12)}|${String(m.height ?? 12)}`;
     const known = markers.get(key);
     if (known) return known;
-    const id = `flowinger-marker-${String(markers.size)}-${String(Math.random()).slice(2, 8)}`;
+    const id = `${uid}-marker-${String(markers.size)}`;
     const marker = svg('marker', {
       id,
       markerWidth: m.width ?? 12,
@@ -846,7 +849,7 @@ export function createFlow(container: HTMLElement, initial: CreateFlowOptions = 
     if (!background) {
       background = svg('svg', { class: 'flowinger-background react-flow__background', 'data-testid': 'rf__background' });
       Object.assign(background.style, { position: 'absolute', inset: '0', width: '100%', height: '100%', pointerEvents: 'none' });
-      const id = `flowinger-bg-${String(Math.random()).slice(2, 10)}`;
+      const id = `${uid}-bg`;
       pattern = svg('pattern', { id, x: 0, y: 0, patternUnits: 'userSpaceOnUse' });
       const bgDefs = svg('defs');
       bgDefs.append(pattern);
