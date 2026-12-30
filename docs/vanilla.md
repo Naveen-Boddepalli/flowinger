@@ -123,6 +123,27 @@ and three more:
 - `destroy()`: takes the canvas out of the page and stops listening to everything. Call it before you throw the
   container away.
 
+### Controls and a minimap
+
+```js
+import { createControls, createFlow, createMiniMap } from 'flowinger/vanilla';
+
+const flow = createFlow(el, { nodes, edges });
+createControls(flow, { position: 'bottom-left' });
+createMiniMap(flow, { pannable: true, zoomable: true });
+```
+
+Each puts itself on the canvas and returns `{ element, destroy }`; the flow's own `destroy()` takes them away too. An
+app that imports neither does not carry them.
+
+- `createControls(flow, options)`: zoom, fit and lock buttons. Options: `position`, `showZoom`, `showFitView`,
+  `showInteractive`, `fitViewOptions`, `onInteractiveChange`, and `labels` for what a screen reader calls them.
+- `createMiniMap(flow, options)`: the whole graph, with the view cut out of a mask. Options: `position`, `width`,
+  `height`, `nodeColor` (a colour, or a function of the node), `maskColor`, `bgColor`, `pannable`, `zoomable`,
+  `zoomStep` and `ariaLabel`.
+
+With `<flowinger-canvas>`, call them on `event.detail.flow` in its `init` event.
+
 ## `<flowinger-canvas>`
 
 ```html
@@ -188,7 +209,7 @@ Or call `createFlow` on an element in the framework's mount hook, and `destroy()
 The canvas covers drawing, panning and zooming, dragging, connecting, selecting and deleting. These parts of the
 React canvas are not in it yet:
 
-- The components: `MiniMap`, `Controls`, `NodeToolbar`, `NodeResizer`, `EdgeLabelRenderer`, `ViewportPortal`.
+- The components `NodeToolbar`, `NodeResizer`, `EdgeLabelRenderer`, `ViewportPortal`.
 - Box selection (Shift-drag), reconnecting an edge by dragging its end, keyboard navigation and screen-reader
   announcements.
 - Drawing only what is in view (`onlyRenderVisibleElements`), so very large graphs are slower than with React.

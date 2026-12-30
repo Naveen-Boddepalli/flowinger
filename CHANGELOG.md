@@ -52,7 +52,8 @@ takes React Flow's defaults. [Upgrading to 3.0](docs/upgrading.md#upgrading-to-3
   reconnecting, keyboard navigation and culling. To make it, the engine halves of dragging, connecting and selecting
   moved into React-free modules (`installDrag`, `installConnect`, `installSelection`); the React canvas is the same
   size. React and React DOM are now optional peer dependencies, so npm does not install them in an app without
-  React. [Without React](docs/vanilla.md).
+  React. `createControls` and `createMiniMap` add the buttons and the overview, for the apps that import them.
+  [Without React](docs/vanilla.md).
 - **Dev tools, `flowinger/devtools`**: `DevTools`, a panel that turns on `ViewportLogger` (pan and zoom),
   `NodeInspector` (a card under each node: id, type, position, size, state, data) and `ChangeLogger` (the latest
   changes handed `onNodesChange` / `onEdgesChange`). Its own entry point, 1.8 kB gzipped. [Dev tools](docs/devtools.md).

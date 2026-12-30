@@ -73,3 +73,56 @@ test('selects by a click, clears on the pane, and deletes a node with its edges'
   expect(await edges(page)).toEqual([]);
   expect(await page.evaluate(() => window.calls)).toEqual(['nodeClick', 'paneClick', 'nodeClick', 'delete']);
 });
+
+test.describe('createControls and createMiniMap', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto(appUrl('vanilla.html?panels'));
+    await expect(node(page, 'a')).toBeVisible();
+  });
+
+  test('zooms, fits, and locks the canvas', async ({ page }) => {
+    await page.getByRole('button', { name: 'Zoom in' }).click();
+    await expect.poll(async () => (await view(page)).zoom).toBeGreaterThan(1.1);
+    await page.getByRole('button', { name: 'Fit view' }).click();
+    const size = page.viewportSize()!;
+    // The graph's middle — x 510, y 300 — in the pane's.
+    await expect
+      .poll(async () => {
+        const v = await view(page);
+        return Math.hypot(510 * v.zoom + v.x - size.width / 2, 300 * v.zoom + v.y - size.height / 2);
+      })
+      .toBeLessThan(2);
+
+    const lock = page.getByRole('button', { name: 'Toggle interactivity' });
+    await lock.click();
+    await expect(lock).toHaveAttribute('aria-pressed', 'true');
+    const was = await position(page, 'a');
+    const from = await centre(node(page, 'a'));
+    await drag(page, from, { x: from.x + 60, y: from.y });
+    await node(page, 'b').click();
+    expect(await position(page, 'a')).toEqual(was);
+    expect(await selected(page)).toEqual([]);
+    await lock.click();
+    await node(page, 'b').click();
+    expect(await selected(page)).toEqual(['b']);
+  });
+
+  test('shows the graph and moves the view to where the overview is pressed', async ({ page }) => {
+    const map = page.getByRole('img', { name: 'Minimap' });
+    await expect(map.locator('.flowinger-minimap-node')).toHaveCount(3);
+    const at = await centre(map.locator('.flowinger-minimap-node').nth(2)); // c
+    await page.mouse.click(at.x, at.y);
+    const size = page.viewportSize()!;
+    await expect
+      .poll(async () => {
+        const c = await centre(node(page, 'c'));
+        return Math.hypot(c.x - size.width / 2, c.y - size.height / 2);
+      })
+      .toBeLessThan(12); // a pixel of the overview is several of the canvas
+    const before = await view(page);
+    await page.mouse.move(at.x, at.y);
+    await page.mouse.wheel(0, -200);
+    await expect.poll(async () => (await view(page)).zoom).toBeGreaterThan(before.zoom);
+    expect(await page.evaluate(() => window.calls)).toEqual([]);
+  });
+});

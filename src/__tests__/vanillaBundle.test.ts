@@ -14,6 +14,7 @@ const workDir = mkdtempSync(join(tmpdir(), 'flowinger-vanilla-'));
 const external = ['react', 'react-dom', 'react/jsx-runtime'];
 let built = '';
 let app = '';
+let withPanels = '';
 
 beforeAll(async () => {
   await build({
@@ -24,8 +25,13 @@ beforeAll(async () => {
   built = readFileSync(join(workDir, 'lib/vanilla/index.js'), 'utf8');
 
   // An app that uses it, bundled as an app would be: minified, production.
+  app = await bundle('createFlow, createHandle, defineFlowingerElement');
+  withPanels = await bundle('createFlow, createHandle, defineFlowingerElement, createControls, createMiniMap');
+}, 60_000);
+
+async function bundle(names: string): Promise<string> {
   const entry = join(workDir, 'app.js');
-  writeFileSync(entry, `export { createFlow, createHandle, defineFlowingerElement } from ${JSON.stringify(join(workDir, 'lib/vanilla/index.js'))};\n`);
+  writeFileSync(entry, `export { ${names} } from ${JSON.stringify(join(workDir, 'lib/vanilla/index.js'))};\n`);
   const result = await build({
     configFile: false,
     logLevel: 'silent',
@@ -34,8 +40,8 @@ beforeAll(async () => {
     build: { write: false, minify: true, lib: { entry, formats: ['es'], fileName: 'x' }, rollupOptions: { external } },
   });
   const out = (Array.isArray(result) ? result[0] : result) as { output: { code: string }[] } | undefined;
-  app = out?.output[0]?.code ?? '';
-}, 60_000);
+  return out?.output[0]?.code ?? '';
+}
 
 describe('flowinger/vanilla', () => {
   it('imports nothing at all: no React, no shared chunk', () => {
@@ -53,5 +59,12 @@ describe('flowinger/vanilla', () => {
     // 25.1 kB minified and gzipped when the element landed: the store, selecting, dragging, connecting, deleting, the
     // drawing (24.1 kB of it) and `<flowinger-canvas>` (1.0 kB).
     expect(gzipSync(app, { level: 9 }).length).toBeLessThan(26_000);
+  });
+
+  it('leaves the controls and the minimap out of an app that does not use them', () => {
+    expect(app).not.toContain('flowinger-minimap');
+    expect(app).not.toContain('flowinger-controls');
+    expect(withPanels).toContain('flowinger-minimap');
+    expect(gzipSync(withPanels, { level: 9 }).length - gzipSync(app, { level: 9 }).length).toBeLessThan(2_500);
   });
 });

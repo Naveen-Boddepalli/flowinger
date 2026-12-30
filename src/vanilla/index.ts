@@ -45,9 +45,18 @@ import {
   type Viewport,
   type XYPosition,
 } from '../types.ts';
+import { stores } from './panels.ts';
 
 export { Position } from '../types.ts';
 export { addEdge, applyEdgeChanges, applyNodeChanges } from '../changes.ts';
+export {
+  createControls,
+  createMiniMap,
+  type ControlsOptions,
+  type FlowPart,
+  type MiniMapOptions,
+  type PanelPosition,
+} from './panels.ts';
 export { defineFlowingerElement, type FlowingerElement, type FlowingerElementEventMap } from './element.ts';
 export type { Connection, Edge, EdgeChange, FitViewOptions, HandleType, Node, NodeChange, Viewport, XYPosition };
 
@@ -336,13 +345,16 @@ export function createFlow(container: HTMLElement, initial: CreateFlowOptions = 
   // --- the store ------------------------------------------------------------------------------------------------
 
   const flag = (value: boolean | undefined, fallback: boolean) => value ?? fallback;
+  /** Whether the canvas allows it: the `Controls`' lock over what the option says. */
+  const allows = (name: 'nodesDraggable' | 'nodesConnectable' | 'elementsSelectable') =>
+    store.getInteractive() ?? options[name] ?? true;
 
   const configure = () => {
     store.setOptions({
       ...DEFAULT_ENGINE_OPTIONS,
-      nodesDraggable: flag(options.nodesDraggable, true),
-      nodesConnectable: flag(options.nodesConnectable, true),
-      elementsSelectable: flag(options.elementsSelectable, true),
+      nodesDraggable: allows('nodesDraggable'),
+      nodesConnectable: allows('nodesConnectable'),
+      elementsSelectable: allows('elementsSelectable'),
       snapGrid: options.snapToGrid ? (options.snapGrid ?? [15, 15]) : null,
       nodeExtent: options.nodeExtent ?? null,
       connectionMode: options.connectionMode ?? 'strict',
@@ -398,7 +410,7 @@ export function createFlow(container: HTMLElement, initial: CreateFlowOptions = 
     const { node, el } = d;
     for (const off of d.unregister) off();
     d.unregister = [];
-    const connectable = flag(node.connectable, flag(options.nodesConnectable, true));
+    const connectable = flag(node.connectable, allows('nodesConnectable'));
     const render = (node.type && options.nodeTypes?.[node.type]) ||
       (node.type && ['input', 'output', 'group'].includes(node.type) ? defaultNode : options.nodeTypes?.default) ||
       defaultNode;
@@ -833,7 +845,7 @@ export function createFlow(container: HTMLElement, initial: CreateFlowOptions = 
     const el = nodeElementOf(e.target);
     if (!el || e.button !== 0 || store.isPinching() || isInteractive(e.target as EventTarget, null)) return;
     const node = drawn.get(el.dataset.id ?? '')?.node;
-    if (!node || !flag(node.draggable, flag(options.nodesDraggable, true))) return;
+    if (!node || !flag(node.draggable, allows('nodesDraggable'))) return;
     if (node.dragHandle && !(e.target instanceof Element && e.target.closest(node.dragHandle))) return;
     pressed = {
       node,
@@ -905,7 +917,7 @@ export function createFlow(container: HTMLElement, initial: CreateFlowOptions = 
       const edge = edges.find((x) => x.id === edgeEl.dataset.id);
       if (!edge) return;
       options.onEdgeClick?.(e, edge);
-      if (edge.selectable ?? flag(options.elementsSelectable, true)) selection.selectEdge(edge.id, selection.isMulti(e));
+      if (edge.selectable ?? allows('elementsSelectable')) selection.selectEdge(edge.id, selection.isMulti(e));
       return;
     }
     if (justPanned) {
@@ -915,7 +927,7 @@ export function createFlow(container: HTMLElement, initial: CreateFlowOptions = 
     if (e.target !== root && e.target !== background) return;
     options.onPaneClick?.(e);
     connect.endOnPane(e);
-    if (flag(options.elementsSelectable, true)) selection.clearSelection();
+    if (allows('elementsSelectable')) selection.clearSelection();
   });
   // Edges are drawn in an SVG that takes no pointer: each edge's wide, clear path takes it instead.
   edgeLayer.style.pointerEvents = 'auto';
@@ -964,6 +976,7 @@ export function createFlow(container: HTMLElement, initial: CreateFlowOptions = 
     },
     destroy: () => {
       stopTracking?.();
+      stores.delete(flow);
       for (const off of cleanups.splice(0)) off();
       for (const d of drawn.values()) {
         for (const off of d.unregister) off();
@@ -978,7 +991,15 @@ export function createFlow(container: HTMLElement, initial: CreateFlowOptions = 
   Object.defineProperty(flow, 'viewportInitialized', { get: () => store.instance.viewportInitialized });
 
   configure();
+  stores.set(flow, { store, root, cleanups });
   store.attach(viewportEl, root);
+  cleanups.push(
+    store.subscribeInteractive(() => {
+      configure();
+      for (const d of drawn.values()) paint(d);
+      draw();
+    }),
+  );
   cleanups.push(store.subscribeGeometry(draw));
   cleanups.push(store.subscribeViewport(drawBackground));
   cleanups.push(store.subscribeConnection(drawConnection));

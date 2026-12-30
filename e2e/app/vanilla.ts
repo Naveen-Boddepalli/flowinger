@@ -1,5 +1,5 @@
 // The canvas without React. `window.flow` is the instance; `window.calls` names the callbacks as they come.
-import { createFlow, type CreateFlowOptions, type Flow, type Node } from '../../src/vanilla/index.ts';
+import { createControls, createFlow, createMiniMap, type CreateFlowOptions, type Flow, type Node } from '../../src/vanilla/index.ts';
 
 declare global {
   interface Window {
@@ -28,3 +28,7 @@ const options: CreateFlowOptions = {
   onDelete: called('delete'),
 };
 window.flow = createFlow(document.getElementById('flow')!, options);
+if (new URLSearchParams(location.search).has('panels')) {
+  createControls(window.flow);
+  createMiniMap(window.flow, { pannable: true, zoomable: true });
+}
