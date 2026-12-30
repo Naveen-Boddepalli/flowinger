@@ -3,7 +3,7 @@
 [← Documentation](README.md) · The canvas for a page with no React: plain JavaScript, Vue, Svelte, Angular, a
 server-rendered page, anything. It runs on the same engine as `<ReactFlow>`: the same store, and the same code for
 selecting, dragging, connecting and deleting. Only the drawing is its own, done with the DOM. It imports nothing,
-React included, and adds 24.1 kB gzipped to an app (25.1 kB with the custom element).
+React included, and adds 25.7 kB gzipped to an app (26.7 kB with the custom element).
 
 Install it as usual (`npm install flowinger`). React is an optional peer dependency, so an app without React
 does not get it.
@@ -98,12 +98,17 @@ of its own is put in the middle of its side. Edges attach wherever the handle is
 | `snapToGrid`, `snapGrid` | off, `[15, 15]` | |
 | `deleteKeyCode` | `['Backspace', 'Delete']` | `null` for none |
 | `multiSelectionKeyCode` | `['Meta', 'Control']` | Held while clicking, adds to the selection |
+| `selectionKeyCode` | `'Shift'` | Held while dragging the bare canvas, it draws a box that selects; `null` for none |
+| `selectionOnDrag` | `false` | Dragging the bare canvas always draws the box, instead of panning |
+| `selectionMode` | `'full'` | `'partial'` also takes the nodes the box only touches |
+| `edgesReconnectable` | `true` | The ends of a selected edge can be dragged to other handles; an edge's `reconnectable` overrides it |
 | `connectionMode` | `'strict'` | `'loose'` lets a source connect to a source |
 | `connectionLineType` | the bezier | `'straight'`, `'step'` or `'smoothstep'` |
 | `defaultEdgeOptions` | | Given to every edge, under its own fields |
 | `background` | none | `true`, or `{ variant: 'dots' \| 'lines', gap, color }` |
 
-Callbacks: `onNodesChange`, `onEdgesChange`, `onConnect`, `isValidConnection`, `onConnectStart`, `onConnectEnd`,
+Callbacks: `onNodesChange`, `onEdgesChange`, `onConnect`, `isValidConnection`, `onConnectStart`, `onConnectEnd`, `onReconnect`,
+`onReconnectStart`, `onReconnectEnd`, `onSelectionStart`, `onSelectionEnd`,
 `onNodeClick`, `onNodeDoubleClick`, `onEdgeClick`, `onPaneClick`, `onNodeDragStart`, `onNodeDrag`,
 `onNodeDragStop`, `onSelectionChange`, `onMoveStart`, `onMove`, `onMoveEnd`, `onBeforeDelete`, `onDelete` and
 `onInit`. They take the same arguments as `<ReactFlow>`'s, with the DOM's own events in place of React's.
@@ -210,8 +215,7 @@ The canvas covers drawing, panning and zooming, dragging, connecting, selecting 
 React canvas are not in it yet:
 
 - The components `NodeToolbar`, `NodeResizer`, `EdgeLabelRenderer`, `ViewportPortal`.
-- Box selection (Shift-drag), reconnecting an edge by dragging its end, keyboard navigation and screen-reader
-  announcements.
+- Keyboard navigation and screen-reader announcements.
 - Drawing only what is in view (`onlyRenderVisibleElements`), so very large graphs are slower than with React.
 - Custom edge types, and edge labels other than text.
 

@@ -126,3 +126,36 @@ test.describe('createControls and createMiniMap', () => {
     expect(await page.evaluate(() => window.calls)).toEqual([]);
   });
 });
+
+test('draws a box with Shift held that selects what it holds, and pans without', async ({ page }) => {
+  await page.keyboard.down('Shift');
+  await page.mouse.move(270, 70);
+  await page.mouse.down();
+  await page.mouse.move(450, 520, { steps: 6 });
+  await expect(page.locator('.react-flow__selection')).toBeVisible();
+  const drawn = (await page.locator('.react-flow__selection').boundingBox())!;
+  expect(drawn.width).toBeCloseTo(180, 0);
+  await page.mouse.up();
+  await page.keyboard.up('Shift');
+  await expect(page.locator('.react-flow__selection')).toHaveCount(0);
+  expect(await selected(page)).toEqual(['a', 'c']); // and the click that ends it does not clear them
+  expect((await view(page)).x).toBe(0);
+  await page.keyboard.press('Delete'); // the canvas has the keys
+  await expect(node(page, 'a')).toHaveCount(0);
+  await expect(node(page, 'b')).toBeVisible();
+});
+
+test("moves an edge's end to another handle, and leaves it where it was when dropped on nothing", async ({ page }) => {
+  const at = await centre(edge(page, 'ab').locator('.react-flow__edge-interaction'));
+  await page.mouse.click(at.x, at.y);
+  const end = page.locator('.react-flow__edgeupdater-target');
+  await expect(end).toBeVisible();
+  await expect(page.locator('.react-flow__edgeupdater')).toHaveCount(2);
+  await drag(page, await centre(end), await centre(handle(page, 'c', 'target')));
+  await expect.poll(() => edges(page)).toEqual(['a>c']);
+  expect(await page.evaluate(() => window.flow.getEdges()[0]!.id)).toBe('ab');
+  await drag(page, await centre(end), { x: 900, y: 550 });
+  expect(await edges(page)).toEqual(['a>c']);
+  await page.mouse.click(950, 100);
+  await expect(page.locator('.react-flow__edgeupdater')).toHaveCount(0);
+});

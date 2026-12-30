@@ -3,16 +3,18 @@
  * of selecting, dragging, connecting and deleting — drawn with the DOM by this file, so it runs in any framework or
  * in none. Nothing here imports React; `src/__tests__/vanillaBundle.test.ts` holds it to that.
  */
-import { applyEdgeChanges, applyNodeChanges, addEdge } from '../changes.ts';
+import { applyEdgeChanges, applyNodeChanges, addEdge, reconnectEdge } from '../changes.ts';
 import { autoPanFeature, type AutoPanApi } from '../features/autoPan.ts';
+import { boxSelectEngine, type BoxSelectApi } from '../features/boxSelect.engine.ts';
 import { connectEngine, type ConnectApi } from '../features/connect.engine.ts';
 import { deleteFeature, type DeleteApi } from '../features/delete.ts';
 import { dragEngine, type DragApi, type DragSession } from '../features/drag.engine.ts';
 import { edgePathsFeature } from '../features/edgePaths.ts';
 import { editingFeature } from '../features/editing.ts';
+import { reconnectEngine, type ReconnectApi } from '../features/reconnect.engine.ts';
 import { selectionEngine, type SelectionApi } from '../features/selection.engine.ts';
 import { handleCoordinates } from '../handlePoint.ts';
-import { needsTracking, trackKeys } from '../keys.ts';
+import { isKeyHeld, needsTracking, trackKeys } from '../keys.ts';
 import { pathFor } from '../paths.ts';
 import {
   DRAG_THRESHOLD,
@@ -41,6 +43,7 @@ import {
   type MarkerType,
   type Node,
   type NodeChange,
+  type SelectionMode,
   type TranslateExtent,
   type Viewport,
   type XYPosition,
@@ -48,7 +51,7 @@ import {
 import { stores } from './panels.ts';
 
 export { Position } from '../types.ts';
-export { addEdge, applyEdgeChanges, applyNodeChanges } from '../changes.ts';
+export { addEdge, applyEdgeChanges, applyNodeChanges, reconnectEdge } from '../changes.ts';
 export {
   createControls,
   createMiniMap,
@@ -117,6 +120,14 @@ export interface CreateFlowOptions {
   deleteKeyCode?: KeyCode | null;
   /** Adds to a selection with a click (default Meta or Control). */
   multiSelectionKeyCode?: KeyCode;
+  /** Dragging the bare canvas with this key held draws a box that selects (default Shift); null for none. */
+  selectionKeyCode?: KeyCode | null;
+  /** Dragging the bare canvas always draws the box, instead of panning (default false). */
+  selectionOnDrag?: boolean;
+  /** Whether the box takes a node it only touches (`'partial'`) or one it holds whole (`'full'`, the default). */
+  selectionMode?: SelectionMode;
+  /** The ends of a selected edge can be dragged to other handles (default true); an edge's own `reconnectable` overrides it. */
+  edgesReconnectable?: boolean;
   connectionMode?: 'strict' | 'loose';
   /** The path of the line dragged out of a handle (default the bezier). */
   connectionLineType?: 'default' | 'straight' | 'step' | 'smoothstep' | 'simplebezier';
@@ -134,6 +145,12 @@ export interface CreateFlowOptions {
   onEdgesChange?: (changes: EdgeChange[], edges: Edge[]) => void;
   /** Given, a new connection is yours to add (`flow.addEdges`); without it, it is added as an edge. */
   onConnect?: (connection: Connection) => void;
+  /** Given, moving the edge is yours to do (`reconnectEdge`); without it, the edge is moved. */
+  onReconnect?: (edge: Edge, connection: Connection) => void;
+  onReconnectStart?: (event: PointerEvent, edge: Edge, end: HandleType) => void;
+  onReconnectEnd?: (event: PointerEvent, edge: Edge, end: HandleType, state: ConnectEndState) => void;
+  onSelectionStart?: (event: PointerEvent) => void;
+  onSelectionEnd?: (event: PointerEvent) => void;
   isValidConnection?: (connection: Connection) => boolean;
   onConnectStart?: (event: PointerEvent, params: ConnectStartParams) => void;
   onConnectEnd?: (event: PointerEvent, state: ConnectEndState) => void;
@@ -201,7 +218,8 @@ const CSS =
   '@media (prefers-reduced-motion:reduce){.flowinger-edge-animated .flowinger-edge-path{animation:none}}' +
   '.flowinger-vanilla .react-flow__handle{position:absolute;width:10px;height:10px;border-radius:50%;background:currentColor}' +
   '.flowinger-vanilla .react-flow__handle[data-connectable]{pointer-events:all;cursor:crosshair}' +
-  '.flowinger-vanilla .react-flow__handle:not([data-connectable]){width:6px;height:6px;pointer-events:none}';
+  '.flowinger-vanilla .react-flow__handle:not([data-connectable]){width:6px;height:6px;pointer-events:none}' +
+  '.flowinger-vanilla .flowinger-reconnect-anchor{position:absolute;z-index:1000;width:16px;height:16px;box-sizing:border-box;border-radius:50%;border:2px solid var(--flowinger-selected,#38bdf8);background:var(--flowinger-surface,#1e293b);cursor:grab;pointer-events:all;touch-action:none}';
 
 /** The built-in nodes: React Flow's `default`, `input` (a source only), `output` (a target only) and `group` (none). */
 const defaultNode: NodeRenderer = ({ id, data, type, selected, sourcePosition, targetPosition }) => {
@@ -268,11 +286,13 @@ export function createFlow(container: HTMLElement, initial: CreateFlowOptions = 
     initial.defaultViewport ?? { x: 0, y: 0, zoom: 1 },
     { minZoom: initial.minZoom ?? 0.5, maxZoom: initial.maxZoom ?? 2 },
   );
-  store.use([selectionEngine, deleteFeature, editingFeature, edgePathsFeature, autoPanFeature, dragEngine, connectEngine]);
+  store.use([selectionEngine, deleteFeature, editingFeature, edgePathsFeature, autoPanFeature, dragEngine, connectEngine, boxSelectEngine, reconnectEngine]);
   const selection = store.api(selectionEngine) as SelectionApi;
   const drag = store.api(dragEngine) as DragApi;
   const connect = store.api(connectEngine) as ConnectApi;
   const autoPan = store.api(autoPanFeature) as AutoPanApi;
+  const boxSelect = store.api(boxSelectEngine) as BoxSelectApi;
+  const reconnect = store.api(reconnectEngine) as ReconnectApi;
   const deleting = store.api(deleteFeature) as DeleteApi;
 
   let nodes: Node[] = [];
@@ -338,7 +358,19 @@ export function createFlow(container: HTMLElement, initial: CreateFlowOptions = 
   edgeSvg.append(defs, edgeLayer, connectionPath);
   const nodeLayer = document.createElement('div');
   nodeLayer.className = 'flowinger-nodes react-flow__nodes';
-  viewportEl.append(edgeSvg, nodeLayer);
+  // Above the nodes, where none can cover them: the ends of a selected edge.
+  const anchorLayer = document.createElement('div');
+  viewportEl.append(edgeSvg, nodeLayer, anchorLayer);
+  const boxEl = document.createElement('div');
+  boxEl.className = 'flowinger-selection react-flow__selection';
+  Object.assign(boxEl.style, {
+    position: 'absolute',
+    boxSizing: 'border-box',
+    border: `1px dashed ${SELECTED_COLOR}`,
+    background: `color-mix(in srgb, ${SELECTED_COLOR} 12%, transparent)`,
+    pointerEvents: 'none',
+    zIndex: '4',
+  });
   root.append(viewportEl);
   container.append(root);
 
@@ -379,6 +411,13 @@ export function createFlow(container: HTMLElement, initial: CreateFlowOptions = 
         if (options.onConnect) options.onConnect(connection);
         else flow.addEdges(addEdge({ ...options.defaultEdgeOptions, ...connection }, []));
       },
+      onReconnect: (edge, connection) => {
+        if (options.onReconnect) options.onReconnect(edge, connection);
+        // In the edge's place, with its id: the same edge, moved.
+        else flow.setEdges((all) => reconnectEdge(edge, connection, all, { shouldReplaceId: false }));
+      },
+      onReconnectStart: options.onReconnectStart as NodeCallbacks['onReconnectStart'],
+      onReconnectEnd: options.onReconnectEnd as NodeCallbacks['onReconnectEnd'],
       isValidConnection: options.isValidConnection,
       onConnectStart: options.onConnectStart,
       onConnectEnd: options.onConnectEnd,
@@ -551,8 +590,41 @@ export function createFlow(container: HTMLElement, initial: CreateFlowOptions = 
     return id;
   };
 
+  /** The dots on a selected edge's ends, by edge and end, kept while they are shown: one may be held by the pointer. */
+  const anchors = new Map<string, HTMLElement>();
+  const anchor = (edgeId: string, end: HandleType, at: XYPosition): string => {
+    const key = `${end}|${edgeId}`;
+    let el = anchors.get(key);
+    if (!el) {
+      el = document.createElement('div');
+      el.className = `flowinger-reconnect-anchor react-flow__edgeupdater react-flow__edgeupdater-${end}`;
+      el.dataset.edge = edgeId;
+      el.dataset.end = end;
+      anchors.set(key, el);
+      anchorLayer.append(el);
+    }
+    el.style.transform = `translate(${String(at.x - 8)}px, ${String(at.y - 8)}px)`;
+    return key;
+  };
+
+  const drawBox = () => {
+    const rect = boxSelect.getSelectionRect();
+    if (!rect) {
+      boxEl.remove();
+      return;
+    }
+    Object.assign(boxEl.style, {
+      left: `${String(rect.x)}px`,
+      top: `${String(rect.y)}px`,
+      width: `${String(rect.width)}px`,
+      height: `${String(rect.height)}px`,
+    });
+    if (!boxEl.isConnected) root.append(boxEl);
+  };
+
   const drawEdges = () => {
     const byId = new Map(nodes.map((n) => [n.id, n]));
+    const held = new Set<string>();
     const seen = new Set<string>();
     for (const given of edges) {
       const edge = options.defaultEdgeOptions ? { ...options.defaultEdgeOptions, ...given } : given;
@@ -583,6 +655,13 @@ export function createFlow(container: HTMLElement, initial: CreateFlowOptions = 
       const s = ends(source, edge.sourceHandle, 'source', Position.Bottom);
       const t = ends(target, edge.targetHandle, 'target', Position.Top);
       const { d: path, labelX, labelY } = pathFor(edge.type, s.point, s.position, t.point, t.position, edge.pathOptions);
+      const movable = edge.reconnectable ?? flag(options.edgesReconnectable, true);
+      if (selected && movable && allows('nodesConnectable')) {
+        for (const [end, at] of [['source', s.point], ['target', t.point]] as const) {
+          if (movable === (end === 'source' ? 'target' : 'source')) continue;
+          held.add(anchor(edge.id, end, at));
+        }
+      }
       const stroke = (edge.style?.stroke as string | undefined) ?? EDGE_COLOR;
       d.path.setAttribute('d', path);
       d.hit.setAttribute('d', path);
@@ -621,6 +700,11 @@ export function createFlow(container: HTMLElement, initial: CreateFlowOptions = 
       if (seen.has(id)) continue;
       d.g.remove();
       drawnEdges.delete(id);
+    }
+    for (const [key, el] of anchors) {
+      if (held.has(key)) continue;
+      el.remove();
+      anchors.delete(key);
     }
   };
 
@@ -729,6 +813,7 @@ export function createFlow(container: HTMLElement, initial: CreateFlowOptions = 
       const now = fingers();
       if (!now) return;
       pan = null;
+      dropBox();
       pinch = { viewport: store.getViewport(), ...now };
       store.setPinching(true);
       store.beginGesture(e);
@@ -761,13 +846,65 @@ export function createFlow(container: HTMLElement, initial: CreateFlowOptions = 
   on(window, 'pointerup', lift, true);
   on(window, 'pointercancel', lift, true);
 
+  /** The selection box being dragged out, or about to be: its fixed corner and the pointer, on the screen. */
+  let box: {
+    pointerId: number;
+    from: XYPosition;
+    to: XYPosition;
+    view: Viewport;
+    base: { nodes: Set<string>; edges: Set<string> } | null;
+    stopAutoPan: (() => void) | null;
+  } | null = null;
+  const moveBox = (b: NonNullable<typeof box>) => {
+    const a = local(b.from);
+    const z = local(b.to);
+    boxSelect.boxSelect(
+      { x: Math.min(a.x, z.x), y: Math.min(a.y, z.y), width: Math.abs(a.x - z.x), height: Math.abs(a.y - z.y) },
+      options.selectionMode ?? 'full',
+      b.base,
+    );
+  };
+
   on(root, 'pointerdown', (e) => {
     justPanned = false;
     if (e.target !== root && e.target !== background) return;
+    const key = options.selectionKeyCode === undefined ? 'Shift' : options.selectionKeyCode;
+    if (e.button === 0 && allows('elementsSelectable') && (options.selectionOnDrag || isKeyHeld(key, e))) {
+      const keep = selection.isMulti(e, true) ? store.getSelection() : null;
+      const at = { x: e.clientX, y: e.clientY };
+      box = {
+        pointerId: e.pointerId,
+        from: at,
+        to: at,
+        view: store.getViewport(),
+        base: keep && { nodes: new Set(keep.nodes.map((n) => n.id)), edges: new Set(keep.edges.map((x) => x.id)) },
+        stopAutoPan: null,
+      };
+      return;
+    }
     if (options.panOnDrag === false || (e.button !== 0 && e.button !== 1)) return;
     pan = { pointerId: e.pointerId, x: e.clientX, y: e.clientY, viewport: store.getViewport(), active: false };
   });
   on(root, 'pointermove', (e) => {
+    const b = box;
+    if (b?.pointerId === e.pointerId) {
+      b.to = { x: e.clientX, y: e.clientY };
+      if (!b.stopAutoPan) {
+        if (distance(b.from, b.to) < DRAG_THRESHOLD) return;
+        justPanned = true; // the click that ends it is not a click on the pane
+        capturePointer(root, e.pointerId);
+        options.onSelectionStart?.(e);
+        // Held at the edge, the view pans, and the fixed corner, a place in the graph, goes with it.
+        b.stopAutoPan = autoPan.beginAutoPan('select', () => b.to, () => {
+          const view = store.getViewport();
+          b.from = { x: b.from.x + view.x - b.view.x, y: b.from.y + view.y - b.view.y };
+          b.view = view;
+          moveBox(b);
+        });
+      }
+      moveBox(b);
+      return;
+    }
     if (pan?.pointerId !== e.pointerId) return;
     const dx = e.clientX - pan.x;
     const dy = e.clientY - pan.y;
@@ -781,7 +918,21 @@ export function createFlow(container: HTMLElement, initial: CreateFlowOptions = 
     store.beginGesture(e);
     void store.instance.setViewport({ x: pan.viewport.x + dx, y: pan.viewport.y + dy, zoom: pan.viewport.zoom });
   });
+  const dropBox = () => {
+    box?.stopAutoPan?.();
+    box = null;
+    boxSelect.endBoxSelect();
+  };
   const endPan = (e: PointerEvent) => {
+    if (box?.pointerId === e.pointerId) {
+      const drawn = box.stopAutoPan !== null;
+      dropBox();
+      if (!drawn) return;
+      releasePointer(root, e.pointerId);
+      options.onSelectionEnd?.(e);
+      root.focus({ preventScroll: true }); // where the delete key will find it
+      return;
+    }
     if (pan?.pointerId !== e.pointerId) return;
     const was = pan;
     pan = null;
@@ -831,6 +982,15 @@ export function createFlow(container: HTMLElement, initial: CreateFlowOptions = 
     const at = store.instance.screenToFlowPosition({ x: e.clientX, y: e.clientY });
     p.session?.move(e as never, at.x - p.from.x, at.y - p.from.y);
   };
+
+  on(anchorLayer, 'pointerdown', (e) => {
+    const el = e.target as HTMLElement;
+    const edge = edges.find((x) => x.id === el.dataset.edge);
+    if (e.button !== 0 || !edge) return;
+    e.stopPropagation();
+    e.preventDefault();
+    reconnect.startReconnect(edge, el.dataset.end as HandleType, e);
+  });
 
   on(root, 'pointerdown', (e) => {
     justDragged = false;
@@ -948,7 +1108,8 @@ export function createFlow(container: HTMLElement, initial: CreateFlowOptions = 
 
   // --- the instance, and the start ---------------------------------------------------------------------------------
 
-  let stopTracking = needsTracking(options.multiSelectionKeyCode) ? trackKeys() : null;
+  const tracks = () => needsTracking(options.multiSelectionKeyCode) || needsTracking(options.selectionKeyCode);
+  let stopTracking = tracks() ? trackKeys() : null;
 
   const setLists = (next: Partial<CreateFlowOptions>) => {
     if (next.nodes) {
@@ -966,7 +1127,7 @@ export function createFlow(container: HTMLElement, initial: CreateFlowOptions = 
     update: (next: Partial<CreateFlowOptions>) => {
       options = { ...options, ...next };
       stopTracking?.();
-      stopTracking = needsTracking(options.multiSelectionKeyCode) ? trackKeys() : null;
+      stopTracking = tracks() ? trackKeys() : null;
       configure();
       setLists(next);
       drawBackground();
@@ -1003,6 +1164,7 @@ export function createFlow(container: HTMLElement, initial: CreateFlowOptions = 
   cleanups.push(store.subscribeGeometry(draw));
   cleanups.push(store.subscribeViewport(drawBackground));
   cleanups.push(store.subscribeConnection(drawConnection));
+  cleanups.push(boxSelect.subscribeSelectionRect(drawBox));
   setLists(options);
   drawBackground();
   draw();

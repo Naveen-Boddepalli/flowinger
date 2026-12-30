@@ -48,9 +48,10 @@ takes React Flow's defaults. [Upgrading to 3.0](docs/upgrading.md#upgrading-to-3
   `defineFlowingerElement()` registers `<flowinger-canvas>`, the same canvas as a custom element with properties,
   attributes and events, for plain JavaScript, Vue, Svelte, Angular or any page. Node types are functions that return
   an element or HTML; handles are marked with `data-handletype`. It imports nothing, React included, and adds
-  24.1 kB gzipped (25.1 kB with the element). Not yet in it: the components (`MiniMap`, `Controls`…), box selection,
-  reconnecting, keyboard navigation and culling. To make it, the engine halves of dragging, connecting and selecting
-  moved into React-free modules (`installDrag`, `installConnect`, `installSelection`); the React canvas is the same
+  25.7 kB gzipped (26.7 kB with the element), box selection and reconnecting included. Not yet in it: keyboard
+  navigation and culling. To make it, the engine halves of dragging, connecting and selecting
+  moved into React-free modules (`installDrag`, `installConnect`, `installSelection`, `installBoxSelect`,
+  `installReconnect`); the React canvas is the same
   size. React and React DOM are now optional peer dependencies, so npm does not install them in an app without
   React. `createControls` and `createMiniMap` add the buttons and the overview, for the apps that import them.
   [Without React](docs/vanilla.md).
