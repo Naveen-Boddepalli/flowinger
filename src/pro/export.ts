@@ -335,6 +335,16 @@ export function printLayout(
 const escapeHtml = (text: string) =>
   text.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
+/** CSS as a `<style>`'s text: nothing in it, a string or a comment say, ends the element. */
+const inStyle = (css: string) => css.replace(/<\/(?=style)/gi, '<\\/');
+
+/** A colour as the browser reads it, so that it is only ever a colour; transparent if it is not one. */
+function colorOf(value: string): string {
+  const { style } = document.createElement('div');
+  style.backgroundColor = value;
+  return style.backgroundColor || 'transparent';
+}
+
 /**
  * The document `printCanvas` prints: the whole diagram (wherever the view is) laid out on paper, a page per
  * `<section>`. For a print preview of your own, or to print some other way.
@@ -342,12 +352,12 @@ const escapeHtml = (text: string) =>
 export function printDocument(container: HTMLElement | null, options: PrintOptions = {}): string {
   if (!container) throw new Error('flowinger print: container element is null');
   const {
-    margin = 10,
     padding = 20,
     backgroundColor = 'transparent',
     includeStyles = true,
     filter = keepInExport,
   } = options;
+  const margin = Number(options.margin ?? 10) || 0; // a number, whatever plain JavaScript passes
   const viewport = container.querySelector<HTMLElement>('.flowinger-viewport, .react-flow__viewport');
   if (!viewport) throw new Error('flowinger print: no canvas inside the container');
 
@@ -375,19 +385,20 @@ export function printDocument(container: HTMLElement | null, options: PrintOptio
     })
     .join('\n');
   const title = escapeHtml(options.title ?? document.title);
-  const styles = includeStyles ? pageStyles().replaceAll('</style', '<\\/style') : '';
-  return `<!doctype html>
-<html><head><meta charset="utf-8"><title>${title}</title>
-<style>${styles}</style>
-<style>
+  const styles = includeStyles ? inStyle(pageStyles()) : '';
+  const sheet = inStyle(`
   @page { size: ${String(layout.paper.width)}mm ${String(layout.paper.height)}mm; margin: ${String(margin)}mm; }
-  html, body { margin: 0; padding: 0; background: ${backgroundColor}; }
+  html, body { margin: 0; padding: 0; background: ${colorOf(backgroundColor)}; }
   body { ${themeOf(container)} -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .flowinger-print-page { position: relative; overflow: hidden; width: ${String(width)}px; height: ${String(height)}px;
     break-after: page; page-break-after: always; }
   .flowinger-print-page:last-child { break-after: auto; page-break-after: auto; }
   .flowinger-print-diagram { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
-</style></head>
+`);
+  return `<!doctype html>
+<html><head><meta charset="utf-8"><title>${title}</title>
+<style>${styles}</style>
+<style>${sheet}</style></head>
 <body>${sections}</body></html>`;
 }
 

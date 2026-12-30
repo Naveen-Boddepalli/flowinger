@@ -70,6 +70,43 @@ describe('printDocument and printCanvas', () => {
     }
   });
 
+  it('lets nothing it is given, nor the page\'s own styles, out of its style sheets', () => {
+    const out = '</STYLE><script>bad()</script>';
+    const sheet = document.createElement('style');
+    sheet.textContent = `.x::after { content: "${out}"; }`;
+    document.head.append(sheet);
+    try {
+      const { container } = draw();
+      const root = container.firstElementChild as HTMLElement;
+      const computed = window.getComputedStyle.bind(window);
+      vi.spyOn(window, 'getComputedStyle').mockImplementation((el, pseudo) => {
+        const style = computed(el, pseudo);
+        const read = style.getPropertyValue.bind(style);
+        style.getPropertyValue = (name) => (name === '--flowinger-text' ? `"${out}"` : read(name));
+        return style;
+      });
+      const html = printDocument(root, {
+        backgroundColor: `red; } ${out}`,
+        margin: `5mm; } ${out}` as unknown as number, // plain JavaScript can
+      });
+      expect(html).toContain('bad()'); // the page's own rule is there, as text
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      expect(doc.querySelectorAll('script')).toHaveLength(0);
+      expect(doc.querySelectorAll('style')).toHaveLength(2);
+      expect(doc.body.children).toHaveLength(1);
+      expect(html).toContain('background: transparent;'); // not a colour
+    } finally {
+      sheet.remove();
+    }
+  });
+
+  it('prints on the background it is given', () => {
+    const { container } = draw();
+    const root = container.firstElementChild as HTMLElement;
+    expect(printDocument(root, { backgroundColor: 'rgb(4, 5, 6)' })).toContain('background: rgb(4, 5, 6);');
+    expect(printDocument(root)).toContain('background: transparent;');
+  });
+
   it('leaves out what is marked flowinger-no-export, as the export does', async () => {
     const { container } = render(
       <FlowingerCanvas nodes={[{ id: 'a', position: { x: 0, y: 0 }, data: { label: 'Kept' } }]}>
