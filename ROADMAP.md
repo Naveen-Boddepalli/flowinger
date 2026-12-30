@@ -79,7 +79,8 @@ it.** A library nobody can find the answer to a question about is not helped by 
 - **More in the browser suite.** `e2e/` covers load, anchors, wheel, pan, drag, a flick, connecting by
   dragging and by clicking, reconnecting, deleting, export, `nodeOrigin`, the selection rectangle and a box
   held at the pane's edge, stacking by what is on top, `colorMode: 'system'`, the lock, `'smooth'` moves, and
-  `nodrag` / `nopan` / `nowheel` from a real press — in Chromium, Firefox and WebKit, locally and in CI (Firefox
+  `nodrag` / `nopan` / `nowheel` from a real press, and 3.0's new entry points (`ui`, `layout`, `devtools`, `vanilla`),
+  on pages of their own — in Chromium, Firefox and WebKit, locally and in CI (Firefox
   and WebKit are done: they found no bug in the library, and two tests that assumed a browser draws often). Still
   by hand: touch is automated in Chromium (taps, drags, pinches) and was checked on a real phone, and VoiceOver on
   macOS was checked for 1.0.1; NVDA on Windows has not been tried.

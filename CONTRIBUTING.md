@@ -57,7 +57,7 @@ pnpm size --max-full 41 --max-lean 22   # gzip kB: the whole canvas, and the cor
 node scripts/size-dist.mjs --max-lean 22   # the core again, from the built package
 pnpm check:package              # publint + Are the Types Wrong, on the packed tarball
 pnpm check:examples             # each app in examples/ installed against that tarball, type-checked and built
-pnpm e2e                        # Playwright, a real browser against the demo (see below)
+pnpm e2e                        # Playwright, real browsers (see below)
 ```
 
 **The size budget is a rule, not a hint.** The lean core is what makes the package worth its name; a
@@ -79,7 +79,8 @@ bundle that did not ask for them.
   hand-written expectation.
 - **jsdom has no layout and no real pointer.** Anything that depends on measured sizes, pointer capture,
   wheel or touch needs a look in a real browser — say what you did in the pull request. `pnpm e2e` runs
-  [`e2e/`](e2e) against the demo with Playwright in Chromium, Firefox and WebKit: `pnpm exec playwright install
+  [`e2e/`](e2e) with Playwright in Chromium, Firefox and WebKit — against the demo, and for `flowinger/ui`, `/layout`,
+  `/devtools` and `/vanilla`, which it does not use, against small pages of their own in `e2e/app`: `pnpm exec playwright install
   chromium firefox webkit` once, `--project=firefox` for one of them, or `E2E_CHANNEL=chrome pnpm e2e` to use the
   Chrome you have. A behaviour that was only ever
   seen in a browser should get a test there. The bugs this project has found *only* that way are in
