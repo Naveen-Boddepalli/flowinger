@@ -3,18 +3,7 @@ import { useFlowingerStore } from '../context.ts';
 import type { Feature } from '../features.ts';
 import { HIDDEN } from '../hidden.ts';
 import type { AriaLabelConfig } from '../types.ts';
-
-/** What assistive technology is told, in English; `ariaLabelConfig` replaces any of it. */
-const DEFAULTS = {
-  'node.a11yDescription.default':
-    'Press enter or space to select a node. You can then use the arrow keys to move the node around. Press delete to remove it and escape to cancel.',
-  'node.a11yDescription.keyboardDisabled':
-    'Press enter or space to select a node. Press delete to remove it and escape to cancel.',
-  'node.a11yDescription.ariaLiveMessage': ({ direction, x, y }: { direction: string; x: number; y: number }) =>
-    `Moved selected node ${direction}. New position, x: ${String(x)}, y: ${String(y)}`,
-  'edge.a11yDescription.default':
-    'Press enter or space to select an edge. You can then press delete to remove it or escape to cancel.',
-};
+import { A11Y_TEXT } from './a11y.text.ts';
 
 const SILENT = { text: '', count: 0 };
 
@@ -45,11 +34,11 @@ function Descriptions() {
     <>
       <div id={`${id}-node-desc`} style={HIDDEN}>
         {disabled
-          ? (labels['node.a11yDescription.keyboardDisabled'] ?? DEFAULTS['node.a11yDescription.keyboardDisabled'])
-          : (labels['node.a11yDescription.default'] ?? DEFAULTS['node.a11yDescription.default'])}
+          ? (labels['node.a11yDescription.keyboardDisabled'] ?? A11Y_TEXT['node.a11yDescription.keyboardDisabled'])
+          : (labels['node.a11yDescription.default'] ?? A11Y_TEXT['node.a11yDescription.default'])}
       </div>
       <div id={`${id}-edge-desc`} style={HIDDEN}>
-        {labels['edge.a11yDescription.default'] ?? DEFAULTS['edge.a11yDescription.default']}
+        {labels['edge.a11yDescription.default'] ?? A11Y_TEXT['edge.a11yDescription.default']}
       </div>
       {!disabled && (
         <div aria-live="assertive" aria-atomic="true" style={HIDDEN}>
@@ -151,7 +140,7 @@ export const a11yFeature: Feature<A11yApi> = {
           const at = store.getInternalNode(node.id)?.internals.positionAbsolute;
           if (!at) return;
           const make =
-            config.labels['node.a11yDescription.ariaLiveMessage'] ?? DEFAULTS['node.a11yDescription.ariaLiveMessage'];
+            config.labels['node.a11yDescription.ariaLiveMessage'] ?? A11Y_TEXT['node.a11yDescription.ariaLiveMessage'];
           say(make({ direction, x: Math.trunc(at.x), y: Math.trunc(at.y) }));
         }, 0);
       },

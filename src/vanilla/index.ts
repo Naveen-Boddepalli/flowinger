@@ -4,9 +4,11 @@
  * in none. Nothing here imports React; `src/__tests__/vanillaBundle.test.ts` holds it to that.
  */
 import { applyEdgeChanges, applyNodeChanges, addEdge, reconnectEdge } from '../changes.ts';
+import { A11Y_TEXT } from '../features/a11y.text.ts';
 import { autoPanFeature, type AutoPanApi } from '../features/autoPan.ts';
 import { boxSelectEngine, type BoxSelectApi } from '../features/boxSelect.engine.ts';
-import { connectEngine, type ConnectApi } from '../features/connect.engine.ts';
+import { connectEngine, said, type ConnectApi } from '../features/connect.engine.ts';
+import { cullingFeature } from '../features/culling.ts';
 import { deleteFeature, type DeleteApi } from '../features/delete.ts';
 import { dragEngine, type DragApi, type DragSession } from '../features/drag.engine.ts';
 import { edgePathsFeature } from '../features/edgePaths.ts';
@@ -30,6 +32,7 @@ import {
 import { DEFAULT_ENGINE_OPTIONS, createFlowingerStore, type FlowingerStore, type NodeCallbacks } from '../store.ts';
 import {
   Position,
+  type AriaLabelConfig,
   type Connection,
   type ConnectEndState,
   type ConnectStartParams,
@@ -139,6 +142,18 @@ export interface CreateFlowOptions {
   className?: string;
   /** For the root element; the canvas is an application to a screen reader. */
   ariaLabel?: string;
+  /** Draws only the nodes and edges in or near the view (default false). Give nodes a `width` and `height` with it. */
+  onlyRenderVisibleElements?: boolean;
+  /** Whether nodes are tab stops: by default those that can be selected. A node's own `focusable` overrides it. */
+  nodesFocusable?: boolean;
+  /** The same for edges. */
+  edgesFocusable?: boolean;
+  /** Pans to a node that takes focus from the keyboard out of view (default true). */
+  autoPanOnNodeFocus?: boolean;
+  /** Nodes, edges and handles are no tab stops, and the arrows, + - and 0 do nothing (default false). */
+  disableKeyboardA11y?: boolean;
+  /** What a screen reader is told, in place of the English. */
+  ariaLabelConfig?: AriaLabelConfig;
 
   // What happens, as it happens. The flow keeps its own nodes and edges, and tells these afterwards.
   onNodesChange?: (changes: NodeChange[], nodes: Node[]) => void;
@@ -212,7 +227,19 @@ const EDGE_COLOR = 'var(--flowinger-edge, #b1b1b7)';
 const SELECTED_COLOR = 'var(--flowinger-selected, #38bdf8)';
 const WHEEL_PIXELS_PER_UNIT = [1, 20, 400] as const;
 const WHEEL_QUIET_MS = 150;
+const ARROWS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+const KEY_PAN_STEP = 50;
+const KEY_PAN_STEP_LARGE = 200;
+
+/** Sets an attribute, or with undefined takes it off; only when that changes something. */
+const attr = (el: Element, name: string, value: string | number | boolean | undefined) => {
+  if (value === undefined) el.removeAttribute(name);
+  else if (el.getAttribute(name) !== String(value)) el.setAttribute(name, String(value));
+};
 const CSS =
+  '.flowinger-vanilla:not(:focus-visible){outline:none}' +
+  '.flowinger-vanilla:focus-visible{outline:2px solid var(--flowinger-selected,#38bdf8);outline-offset:-2px}' +
+  '.flowinger-vanilla .flowinger-sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(100%)}' +
   '@keyframes flowinger-dash{to{stroke-dashoffset:-10}}' +
   '.flowinger-edge-animated .flowinger-edge-path{stroke-dasharray:5;animation:flowinger-dash .5s linear infinite}' +
   '@media (prefers-reduced-motion:reduce){.flowinger-edge-animated .flowinger-edge-path{animation:none}}' +
@@ -286,7 +313,7 @@ export function createFlow(container: HTMLElement, initial: CreateFlowOptions = 
     initial.defaultViewport ?? { x: 0, y: 0, zoom: 1 },
     { minZoom: initial.minZoom ?? 0.5, maxZoom: initial.maxZoom ?? 2 },
   );
-  store.use([selectionEngine, deleteFeature, editingFeature, edgePathsFeature, autoPanFeature, dragEngine, connectEngine, boxSelectEngine, reconnectEngine]);
+  store.use([selectionEngine, deleteFeature, editingFeature, edgePathsFeature, autoPanFeature, dragEngine, connectEngine, boxSelectEngine, reconnectEngine, cullingFeature]);
   const selection = store.api(selectionEngine) as SelectionApi;
   const drag = store.api(dragEngine) as DragApi;
   const connect = store.api(connectEngine) as ConnectApi;
@@ -324,7 +351,6 @@ export function createFlow(container: HTMLElement, initial: CreateFlowOptions = 
     overflow: 'hidden',
     userSelect: 'none',
     touchAction: 'none',
-    outline: 'none',
   });
   const style = document.createElement('style');
   style.textContent = CSS;
@@ -372,6 +398,27 @@ export function createFlow(container: HTMLElement, initial: CreateFlowOptions = 
     zIndex: '4',
   });
   root.append(viewportEl);
+  // What nodes, edges and handles point at for a screen reader, and where it is told what the keyboard did.
+  const uid = `flowinger-${String(Math.random()).slice(2, 10)}`;
+  const hint = (name: string) => {
+    const el = document.createElement('div');
+    el.id = `${uid}-${name}`;
+    el.className = 'flowinger-sr';
+    root.append(el);
+    return el;
+  };
+  const nodeHint = hint('node-desc');
+  const edgeHint = hint('edge-desc');
+  const handleHint = hint('handle-desc');
+  const live = hint('live');
+  live.setAttribute('aria-live', 'assertive');
+  live.setAttribute('aria-atomic', 'true');
+  const say = (text: string) => {
+    // A new element each time: Safari with VoiceOver announces a text changed in place only once.
+    const span = document.createElement('span');
+    span.textContent = text;
+    live.replaceChildren(span);
+  };
   container.append(root);
 
   // --- the store ------------------------------------------------------------------------------------------------
@@ -390,8 +437,16 @@ export function createFlow(container: HTMLElement, initial: CreateFlowOptions = 
       snapGrid: options.snapToGrid ? (options.snapGrid ?? [15, 15]) : null,
       nodeExtent: options.nodeExtent ?? null,
       connectionMode: options.connectionMode ?? 'strict',
+      onlyRenderVisibleElements: options.onlyRenderVisibleElements ?? false,
     });
     store.setBounds(options.minZoom ?? 0.5, options.maxZoom ?? 2, options.translateExtent ?? null);
+    const labels = options.ariaLabelConfig ?? {};
+    root.setAttribute('aria-label', options.ariaLabel ?? 'Diagram');
+    Object.assign(connect.config, { keyboard: !options.disableKeyboardA11y, id: uid, labels, say });
+    const nodeText = allows('nodesDraggable') ? 'node.a11yDescription.default' : 'node.a11yDescription.keyboardDisabled';
+    nodeHint.textContent = labels[nodeText] ?? A11Y_TEXT[nodeText];
+    edgeHint.textContent = labels['edge.a11yDescription.default'] ?? A11Y_TEXT['edge.a11yDescription.default'];
+    handleHint.textContent = said(labels, 'handle.a11yDescription.default');
     selection.keys.multi = options.multiSelectionKeyCode ?? ['Meta', 'Control'];
     // The engine's callbacks take React's events in their types; what this canvas hands them is the DOM's own.
     const callbacks: NodeCallbacks = {
@@ -477,6 +532,22 @@ export function createFlow(container: HTMLElement, initial: CreateFlowOptions = 
       handle.classList.add('flowinger-handle', 'react-flow__handle', `react-flow__handle-${position}`);
       if (connectable && handle.dataset.connectable !== 'false') handle.dataset.connectable = 'true';
       else delete handle.dataset.connectable;
+      // A button to the keyboard, and a tab stop while focus is in its node. A renderer may hand back the same
+      // element: what was put on it last time comes off first, and what it says itself stays.
+      for (const name of handle.dataset.keys?.split(' ') ?? []) handle.removeAttribute(name);
+      delete handle.dataset.keys;
+      if (handle.dataset.connectable) {
+        const { onKeyDown: _, ...given } = connect.keys.handleProps(handle.dataset.handleid ?? null, type) as Record<string, string | number>;
+        const added: string[] = [];
+        for (const [k, v] of Object.entries(given)) {
+          const name = k === 'tabIndex' ? 'tabindex' : k;
+          if (handle.hasAttribute(name)) continue;
+          handle.setAttribute(name, String(v));
+          added.push(name);
+        }
+        if (added.length > 0) handle.dataset.keys = added.join(' ');
+        if (el.contains(document.activeElement)) tabStops(el, true);
+      }
       for (const [k, v] of Object.entries(HANDLE_SIDE[position])) {
         if (!handle.style.getPropertyValue(k) && !(handle.style as unknown as Record<string, string>)[k]) {
           (handle.style as unknown as Record<string, string>)[k] = v as string;
@@ -493,10 +564,29 @@ export function createFlow(container: HTMLElement, initial: CreateFlowOptions = 
     d.el.style.zIndex = String(d.node.zIndex ?? (d.node.parentId === undefined ? 1 : 2));
   };
 
+  /** Whether a node or an edge is a tab stop: what it says itself, then the canvas, then whether it can be selected. */
+  const isFocusable = (own: boolean | undefined, canvas: boolean | undefined, selectable: boolean) =>
+    !options.disableKeyboardA11y && (own ?? canvas ?? selectable);
+
+  const tabStops = (el: HTMLElement, on: boolean) => {
+    for (const h of el.querySelectorAll<HTMLElement>('[data-handletype][role="button"]')) h.tabIndex = on ? 0 : -1;
+  };
+
+  /** Puts a new element after the one drawn before it in the list, which is also its place in the tab order. */
+  const insert = (layer: Element, el: Element, before: Element | null) => {
+    if (before) before.after(el);
+    else layer.prepend(el);
+  };
+
+  /** Where edges met the handles of nodes that are no longer drawn, for the edges that still are. */
+  const lastEnds = new Map<string, { position: Position; dx: number; dy: number }>();
+
   const drawNodes = () => {
+    const visible = store.getVisible();
     const seen = new Set<string>();
+    let previous: Element | null = null;
     for (const node of nodes) {
-      if (node.hidden) continue;
+      if (node.hidden || (visible && !visible.nodes.has(node.id))) continue;
       seen.add(node.id);
       let d = drawn.get(node.id);
       if (!d) {
@@ -504,7 +594,7 @@ export function createFlow(container: HTMLElement, initial: CreateFlowOptions = 
         el.dataset.id = node.id;
         el.dataset.testid = `rf__node-${node.id}`;
         Object.assign(el.style, { position: 'absolute', pointerEvents: 'all' });
-        nodeLayer.append(el);
+        insert(nodeLayer, el, previous);
         const unregisterEl = store.registerNodeElement(node.id, el);
         const id = node.id;
         const observer =
@@ -531,11 +621,20 @@ export function createFlow(container: HTMLElement, initial: CreateFlowOptions = 
         if (!looksSame(before, node)) paint(d);
       }
       place(d);
+      const focusable = isFocusable(node.focusable, options.nodesFocusable, selection.isSelectable(node));
+      attr(d.el, 'tabindex', focusable ? 0 : undefined);
+      attr(d.el, 'role', node.ariaRole ?? (focusable ? 'group' : undefined));
+      attr(d.el, 'aria-label', node.ariaLabel);
+      attr(d.el, 'aria-current', focusable && node.selected ? true : undefined);
+      attr(d.el, 'aria-describedby', focusable ? nodeHint.id : undefined);
+      previous = d.el;
     }
     for (const [id, d] of drawn) {
       if (seen.has(id)) continue;
       for (const off of d.unregister) off();
       d.release();
+      // The keys stay with the canvas when what had them goes.
+      if (d.el.contains(document.activeElement)) root.focus({ preventScroll: true });
       d.el.remove();
       drawn.delete(id);
     }
@@ -544,14 +643,16 @@ export function createFlow(container: HTMLElement, initial: CreateFlowOptions = 
   const ends = (node: Node, handleId: string | null | undefined, type: HandleType, fallback: Position) => {
     const at = store.absolutePosition(node);
     const handle = store.findHandle(node.id, handleId, type);
+    const key = `${type}|${handleId ?? ''}|${node.id}`;
     if (handle) {
-      return {
-        position: handle.position,
-        point: handle.anchor
-          ? { x: at.x + handle.anchor.x, y: at.y + handle.anchor.y }
-          : handleCoordinates(at, handle.position, store.getNodeSize(node)),
-      };
+      const point = handle.anchor
+        ? { x: at.x + handle.anchor.x, y: at.y + handle.anchor.y }
+        : handleCoordinates(at, handle.position, store.getNodeSize(node));
+      if (options.onlyRenderVisibleElements) lastEnds.set(key, { position: handle.position, dx: point.x - at.x, dy: point.y - at.y });
+      return { position: handle.position, point };
     }
+    const last = drawn.has(node.id) ? undefined : lastEnds.get(key);
+    if (last) return { position: last.position, point: { x: at.x + last.dx, y: at.y + last.dy } };
     return { position: fallback, point: handleCoordinates(at, fallback, store.getNodeSize(node)) };
   };
 
@@ -625,12 +726,15 @@ export function createFlow(container: HTMLElement, initial: CreateFlowOptions = 
   const drawEdges = () => {
     const byId = new Map(nodes.map((n) => [n.id, n]));
     const held = new Set<string>();
+    const visible = store.getVisible();
+    let previous: Element | null = null;
     const seen = new Set<string>();
     for (const given of edges) {
       const edge = options.defaultEdgeOptions ? { ...options.defaultEdgeOptions, ...given } : given;
       const source = byId.get(edge.source);
       const target = byId.get(edge.target);
       if (edge.hidden || !source || !target || source.hidden || target.hidden) continue;
+      if (visible && !visible.edges.has(edge.id)) continue;
       seen.add(edge.id);
       let d = drawnEdges.get(edge.id);
       if (!d) {
@@ -641,19 +745,27 @@ export function createFlow(container: HTMLElement, initial: CreateFlowOptions = 
         hit.style.cursor = 'pointer';
         const path = svg('path', { fill: 'none', class: 'flowinger-edge-path react-flow__edge-path' });
         g.append(hit, path);
-        edgeLayer.append(g);
+        insert(edgeLayer, g, previous);
         d = { g, hit, path, label: null };
         drawnEdges.set(edge.id, d);
       }
+      previous = d.g;
       const selected = edge.selected === true;
+      const selectable = edge.selectable ?? allows('elementsSelectable');
+      const focusable = isFocusable(edge.focusable, options.edgesFocusable, selectable) && (selectable || edge.focusable === true);
+      attr(d.g, 'tabindex', focusable ? 0 : undefined);
+      attr(d.g, 'role', edge.ariaRole ?? (focusable && selectable ? 'button' : undefined));
+      attr(d.g, 'aria-pressed', focusable ? selected : undefined);
+      attr(d.g, 'aria-label', edge.ariaLabel ?? (focusable ? `Edge from ${edge.source} to ${edge.target}` : undefined));
+      attr(d.g, 'aria-describedby', focusable ? edgeHint.id : undefined);
       d.g.setAttribute(
         'class',
         `flowinger-edge react-flow__edge react-flow__edge-${edge.type ?? 'default'}${selected ? ' selected' : ''}${
           edge.animated ? ' flowinger-edge-animated animated' : ''
         }${edge.className ? ` ${edge.className}` : ''}`,
       );
-      const s = ends(source, edge.sourceHandle, 'source', Position.Bottom);
-      const t = ends(target, edge.targetHandle, 'target', Position.Top);
+      const s = ends(source, edge.sourceHandle, 'source', sidesOf(source).sourcePosition);
+      const t = ends(target, edge.targetHandle, 'target', sidesOf(target).targetPosition);
       const { d: path, labelX, labelY } = pathFor(edge.type, s.point, s.position, t.point, t.position, edge.pathOptions);
       const movable = edge.reconnectable ?? flag(options.edgesReconnectable, true);
       if (selected && movable && allows('nodesConnectable')) {
@@ -698,6 +810,7 @@ export function createFlow(container: HTMLElement, initial: CreateFlowOptions = 
     }
     for (const [id, d] of drawnEdges) {
       if (seen.has(id)) continue;
+      if (d.g === document.activeElement) root.focus({ preventScroll: true });
       d.g.remove();
       drawnEdges.delete(id);
     }
@@ -753,13 +866,20 @@ export function createFlow(container: HTMLElement, initial: CreateFlowOptions = 
   };
 
   let drawing = false;
+  /** What is in view changed while it was being drawn: a node measured for the first time can do that. */
+  let outdated = false;
   const draw = () => {
     // A node drawn for the first time is measured, which moves geometry, which would draw again: once is enough.
     if (drawing) return;
     drawing = true;
     try {
-      drawNodes();
-      drawEdges();
+      // Bounded, though a second pass measures nothing new.
+      for (let pass = 0; pass < 3; pass++) {
+        outdated = false;
+        drawNodes();
+        drawEdges();
+        if (!outdated) break;
+      }
     } finally {
       drawing = false;
     }
@@ -1092,9 +1212,88 @@ export function createFlow(container: HTMLElement, initial: CreateFlowOptions = 
   // Edges are drawn in an SVG that takes no pointer: each edge's wide, clear path takes it instead.
   edgeLayer.style.pointerEvents = 'auto';
 
+  on(root, 'focusin', (e) => {
+    const el = nodeElementOf(e.target);
+    if (!el) return;
+    tabStops(el, true);
+    if (e.target !== el || options.disableKeyboardA11y || options.autoPanOnNodeFocus === false) return;
+    try {
+      if (!el.matches(':focus-visible')) return; // from a click, which has it in view
+    } catch {
+      // No such selector here: treat it as the keyboard.
+    }
+    const rect = store.getAbsoluteRect(el.dataset.id ?? '');
+    const size = store.getContainerSize();
+    if (!rect || !size) return;
+    const { x, y, zoom } = store.getViewport();
+    const left = rect.x * zoom + x;
+    const top = rect.y * zoom + y;
+    if (left < size.width && left + rect.width * zoom > 0 && top < size.height && top + rect.height * zoom > 0) return;
+    void store.instance.setCenter(rect.x + rect.width / 2, rect.y + rect.height / 2, { zoom });
+  });
+  on(root, 'focusout', (e) => {
+    const el = nodeElementOf(e.target);
+    if (el && !el.contains(e.relatedTarget as Element | null)) tabStops(el, false);
+  });
+
+  /** The keys of what has focus: the canvas, a node, an edge or a handle, and nothing inside a node. True if one was taken. */
+  const keyOn = (target: Element, e: KeyboardEvent): boolean => {
+    const press = e.key === 'Enter' || e.key === ' ';
+    const arrow = ARROWS[e.key];
+    if (target === root) {
+      if (e.key === 'Escape') {
+        if (!store.hasSelection()) return false;
+        selection.clearSelection();
+        return true;
+      }
+      const step = e.shiftKey ? KEY_PAN_STEP_LARGE : KEY_PAN_STEP;
+      const vp = store.getViewport();
+      // The arrows move the view the way they scroll a page: Right looks further right.
+      if (arrow) void store.instance.setViewport({ ...vp, x: vp.x - arrow[0] * step, y: vp.y - arrow[1] * step });
+      else if (e.key === '+' || e.key === '=') void store.instance.zoomIn();
+      else if (e.key === '-' || e.key === '_') void store.instance.zoomOut();
+      else if (e.key === '0') void store.instance.fitView();
+      else return false;
+      return true;
+    }
+    const handle = handleElementOf(target);
+    if (handle === target) {
+      if (!press || handle.dataset.connectable !== 'true') return false;
+      connect.pressConnect(handle.dataset.nodeid ?? '', handle);
+      return true;
+    }
+    const nodeEl = nodeElementOf(target);
+    const node = nodeEl === target ? drawn.get(nodeEl.dataset.id ?? '')?.node : undefined;
+    if (node) {
+      if (e.key === 'Escape') return selection.unselect(node.id);
+      if (press && selection.isSelectable(node)) {
+        selection.selectNode(node.id, e.shiftKey);
+        return true;
+      }
+      if (!arrow || !node.selected || !flag(node.draggable, allows('nodesDraggable'))) return false;
+      drag.nudgeSelection(arrow[0], arrow[1], e.shiftKey);
+      const at = store.getAbsoluteRect(node.id);
+      const key = 'node.a11yDescription.ariaLiveMessage';
+      const direction = e.key.replace('Arrow', '').toLowerCase();
+      if (at) say((options.ariaLabelConfig?.[key] ?? A11Y_TEXT[key])({ direction, x: Math.trunc(at.x), y: Math.trunc(at.y) }));
+      return true;
+    }
+    const edge = target.matches('.react-flow__edge') ? edges.find((x) => x.id === (target as SVGGElement).dataset.id) : undefined;
+    if (!edge) return false;
+    if (e.key === 'Escape') return selection.unselect(edge.id, true);
+    if (!press || !(edge.selectable ?? allows('elementsSelectable'))) return false;
+    selection.selectEdge(edge.id, e.shiftKey);
+    return true;
+  };
+
   on(root, 'keydown', (e) => {
-    if (e.key === 'Escape') {
-      if (connect.cancelPress()) e.preventDefault();
+    if (e.key === 'Escape' && connect.cancelPress()) {
+      e.preventDefault();
+      return;
+    }
+    const plain = !e.ctrlKey && !e.metaKey && !e.altKey && !e.defaultPrevented;
+    if (plain && !options.disableKeyboardA11y && e.target instanceof Element && keyOn(e.target, e)) {
+      e.preventDefault(); // the arrows and Space would scroll the page
       return;
     }
     const keys = options.deleteKeyCode === undefined ? ['Backspace', 'Delete'] : options.deleteKeyCode;
@@ -1132,7 +1331,7 @@ export function createFlow(container: HTMLElement, initial: CreateFlowOptions = 
       setLists(next);
       drawBackground();
       // A new renderer, or a flag every node reads, is a new look for all of them.
-      if (next.nodeTypes || next.nodesConnectable !== undefined) for (const d of drawn.values()) paint(d);
+      if (next.nodeTypes || next.nodesConnectable !== undefined || next.disableKeyboardA11y !== undefined || next.ariaLabelConfig) for (const d of drawn.values()) paint(d);
       draw();
     },
     destroy: () => {
@@ -1162,6 +1361,12 @@ export function createFlow(container: HTMLElement, initial: CreateFlowOptions = 
     }),
   );
   cleanups.push(store.subscribeGeometry(draw));
+  cleanups.push(
+    store.subscribeVisible(() => {
+      if (drawing) outdated = true;
+      else draw();
+    }),
+  );
   cleanups.push(store.subscribeViewport(drawBackground));
   cleanups.push(store.subscribeConnection(drawConnection));
   cleanups.push(boxSelect.subscribeSelectionRect(drawBox));

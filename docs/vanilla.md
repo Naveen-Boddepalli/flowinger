@@ -3,7 +3,7 @@
 [← Documentation](README.md) · The canvas for a page with no React: plain JavaScript, Vue, Svelte, Angular, a
 server-rendered page, anything. It runs on the same engine as `<ReactFlow>`: the same store, and the same code for
 selecting, dragging, connecting and deleting. Only the drawing is its own, done with the DOM. It imports nothing,
-React included, and adds 25.7 kB gzipped to an app (26.7 kB with the custom element).
+React included, and adds 29.8 kB gzipped to an app (30.9 kB with the custom element).
 
 Install it as usual (`npm install flowinger`). React is an optional peer dependency, so an app without React
 does not get it.
@@ -102,6 +102,11 @@ of its own is put in the middle of its side. Edges attach wherever the handle is
 | `selectionOnDrag` | `false` | Dragging the bare canvas always draws the box, instead of panning |
 | `selectionMode` | `'full'` | `'partial'` also takes the nodes the box only touches |
 | `edgesReconnectable` | `true` | The ends of a selected edge can be dragged to other handles; an edge's `reconnectable` overrides it |
+| `onlyRenderVisibleElements` | `false` | Draws only the nodes and edges in or near the view, for large graphs. Give nodes a `width` and `height` with it: one that has never been drawn has no measured size |
+| `nodesFocusable`, `edgesFocusable` | what can be selected | Whether they are tab stops; a node's or edge's own `focusable` overrides it |
+| `autoPanOnNodeFocus` | `true` | Pans to a node that takes focus from the keyboard out of view |
+| `disableKeyboardA11y` | `false` | Turns off [the keyboard](#the-keyboard), except for deleting |
+| `ariaLabel`, `ariaLabelConfig` | `'Diagram'`, English | The canvas's name, and what a screen reader is told |
 | `connectionMode` | `'strict'` | `'loose'` lets a source connect to a source |
 | `connectionLineType` | the bezier | `'straight'`, `'step'` or `'smoothstep'` |
 | `defaultEdgeOptions` | | Given to every edge, under its own fields |
@@ -127,6 +132,13 @@ and three more:
 - `update(options)`: changes any option after the start. `nodes` and `edges` replace the lists.
 - `destroy()`: takes the canvas out of the page and stops listening to everything. Call it before you throw the
   container away.
+
+### The keyboard
+
+Nodes and edges that can be selected are tab stops. Enter or Space selects the one with focus (with Shift, as well as
+the others), Escape lets go of it, the arrows move a selected node (with Shift, four times as far) and Delete deletes.
+While focus is in a node its handles are tab stops too: Enter on one and then on another connects them. On the canvas
+itself the arrows pan, `+` and `-` zoom and `0` fits. Moves and connections are announced to screen readers.
 
 ### Controls and a minimap
 
@@ -211,12 +223,11 @@ Or call `createFlow` on an element in the framework's mount hook, and `destroy()
 
 ## What it does not have yet
 
-The canvas covers drawing, panning and zooming, dragging, connecting, selecting and deleting. These parts of the
+The canvas covers drawing, panning and zooming, dragging, connecting, reconnecting, selecting, deleting, the
+keyboard and drawing only what is in view. These parts of the
 React canvas are not in it yet:
 
 - The components `NodeToolbar`, `NodeResizer`, `EdgeLabelRenderer`, `ViewportPortal`.
-- Keyboard navigation and screen-reader announcements.
-- Drawing only what is in view (`onlyRenderVisibleElements`), so very large graphs are slower than with React.
 - Custom edge types, and edge labels other than text.
 
 The UI kit, `flowinger/layout`, the dev tools and the "pro" modules need React, so none of them can be used here

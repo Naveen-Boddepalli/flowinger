@@ -159,3 +159,44 @@ test("moves an edge's end to another handle, and leaves it where it was when dro
   await page.mouse.click(950, 100);
   await expect(page.locator('.react-flow__edgeupdater')).toHaveCount(0);
 });
+
+test('works from the keyboard alone: into the graph, moving a node, and connecting two', async ({ page, browserName }) => {
+  const tab = browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab';
+  await page.locator('.react-flow').focus();
+  for (let i = 0; i < 4 && !(await node(page, 'a').evaluate((el) => el === document.activeElement)); i++) await page.keyboard.press(tab);
+  await expect(node(page, 'a')).toBeFocused();
+  const was = await position(page, 'a');
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('ArrowRight');
+  expect((await position(page, 'a')).x).toBeCloseTo(was.x + 5, 1);
+  await expect(page.locator('.react-flow [aria-live]')).toContainText('Moved selected node right');
+  await handle(page, 'a', 'source').focus();
+  await page.keyboard.press('Enter');
+  await handle(page, 'c', 'target').focus();
+  await page.keyboard.press('Enter');
+  await expect.poll(() => edges(page)).toEqual(['a>b', 'a>c']);
+});
+
+test('draws only what is in view of a thousand nodes, and more as it pans', async ({ page }) => {
+  await page.evaluate(() => {
+    window.flow.update({
+      onlyRenderVisibleElements: true,
+      nodes: Array.from({ length: 1000 }, (_, i) => ({
+        id: `n${i}`,
+        position: { x: (i % 40) * 200, y: Math.floor(i / 40) * 120 },
+        width: 120,
+        height: 50,
+        data: { label: `${i}` },
+      })),
+      edges: Array.from({ length: 999 }, (_, i) => ({ id: `e${i}`, source: `n${i}`, target: `n${i + 1}` })),
+    });
+  });
+  const count = () => page.locator('.react-flow__node').count();
+  await expect.poll(count).toBeLessThan(200);
+  await expect(node(page, 'n0')).toBeVisible();
+  await expect(node(page, 'n999')).toHaveCount(0);
+  await page.evaluate(() => void window.flow.setCenter(39 * 200, 24 * 120, { zoom: 1 }));
+  await expect(node(page, 'n999')).toBeVisible();
+  await expect(node(page, 'n0')).toHaveCount(0);
+  expect(await count()).toBeLessThan(200);
+});

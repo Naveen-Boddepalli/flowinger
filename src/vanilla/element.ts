@@ -46,6 +46,7 @@ const BOOLEAN_ATTRIBUTES = {
   'elements-selectable': 'elementsSelectable',
   'pan-on-scroll': 'panOnScroll',
   'snap-to-grid': 'snapToGrid',
+  'only-render-visible-elements': 'onlyRenderVisibleElements',
 } as const;
 
 /** `"false"` is off, as in markup people write; any other value, or none, is on. */

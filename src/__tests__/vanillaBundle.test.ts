@@ -57,8 +57,9 @@ describe('flowinger/vanilla', () => {
 
   it('stays small', () => {
     // 25.1 kB minified and gzipped when the element landed: the store, selecting, dragging, connecting, deleting, the
-    // drawing (24.1 kB of it) and `<flowinger-canvas>` (1.0 kB). The selection box and reconnecting made it 26.7 kB.
-    expect(gzipSync(app, { level: 9 }).length).toBeLessThan(27_000);
+    // drawing (24.1 kB of it) and `<flowinger-canvas>` (1.0 kB). The selection box and reconnecting made it 26.7 kB,
+    // the keyboard, what a screen reader is told and drawing only what is in view 30.9 kB.
+    expect(gzipSync(app, { level: 9 }).length).toBeLessThan(31_500);
   });
 
   it('leaves the controls and the minimap out of an app that does not use them', () => {
