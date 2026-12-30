@@ -60,6 +60,17 @@ pnpm check:examples             # each app in examples/ installed against that t
 pnpm e2e                        # Playwright, real browsers (see below)
 ```
 
+Once a week a workflow, [`mutation.yml`](.github/workflows/mutation.yml), breaks the modules that only compute, one
+small change at a time, and fails when too few of the changes make a test fail. Its report, kept with the run, lists the
+ones nothing noticed. To run it here, on a file you changed (it takes a few minutes, and puts Stryker in `package.json`:
+do not commit that):
+
+```bash
+pnpm add -D @stryker-mutator/core@10.3.0 @stryker-mutator/vitest-runner@10.3.0
+pnpm exec stryker run --mutate src/geometry.ts
+git checkout package.json pnpm-lock.yaml && pnpm install
+```
+
 **The size budget is a rule, not a hint.** The lean core is what makes the package worth its name; a
 feature that grows it must say why in the pull request, and raising a budget is its own reviewed change.
 (Budgets sit about half a kilobyte above what CI measures, because gzip's output is not byte-for-byte the

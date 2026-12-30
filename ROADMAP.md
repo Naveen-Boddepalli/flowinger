@@ -116,8 +116,6 @@ compiles and does nothing apart; there are none), and it keeps every name of 12'
   `2.x` has users on more than one.
 - **A screen reader on Windows.** VoiceOver on macOS has been checked, connecting from the keyboard included
   ([accessibility](docs/accessibility.md)); NVDA and JAWS have not been tried.
-- **Mutation testing in CI.** Every guard in the project has been broken by hand and watched to fail; that
-  is a job for a tool.
 
 ## Architecture Boundaries (Keeping Core Lean)
 
