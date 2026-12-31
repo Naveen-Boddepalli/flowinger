@@ -8,11 +8,12 @@ API; each change that did is listed under **Changed**.
 The design notes behind each release — what was measured, what was tried and dropped — are in
 [`plan.md`](plan.md).
 
-## [Unreleased]
+## [3.0.0-rc.1] - 2026-12-31
 
-Being built on `release/3.0`, for the next major version. It adds four entry points (`flowinger/ui`,
-`flowinger/layout`, `flowinger/devtools`, `flowinger/vanilla`) and an example, and changes one thing an app on 2.x may notice: `MiniMap`
-takes React Flow's defaults. [Upgrading to 3.0](docs/upgrading.md#upgrading-to-30) says what to do.
+**A release candidate for Flowinger 3.0**, published to the `next` dist-tag (`npm install flowinger@next`); `latest` stays
+on 2.x. It adds four entry points (`flowinger/ui`, `flowinger/layout`, `flowinger/devtools`, `flowinger/vanilla`),
+printing and an example, and changes one thing an app on 2.x may notice: `MiniMap` takes React Flow's defaults.
+[Upgrading to 3.0](docs/upgrading.md#upgrading-to-30) says what to do. React Flow is still at 13.1.0, which 2.3 follows.
 
 ### Breaking
 
@@ -1000,7 +1001,10 @@ First release.
   features, about 23 kB with all of them.
 - Server rendering and hydration on React 18 and 19.
 
-[2.3.0]: https://github.com/Naveen-Boddepalli/flowinger/compare/v2.2.0...HEAD
+[3.0.0-rc.1]: https://github.com/Naveen-Boddepalli/flowinger/compare/v2.3.2...v3.0.0-rc.1
+[2.3.2]: https://github.com/Naveen-Boddepalli/flowinger/compare/v2.3.1...v2.3.2
+[2.3.1]: https://github.com/Naveen-Boddepalli/flowinger/compare/v2.3.0...v2.3.1
+[2.3.0]: https://github.com/Naveen-Boddepalli/flowinger/compare/v2.2.0...v2.3.0
 [2.2.0]: https://github.com/Naveen-Boddepalli/flowinger/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/Naveen-Boddepalli/flowinger/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/Naveen-Boddepalli/flowinger/compare/v1.2.1...v2.0.0
