@@ -1,32 +1,8 @@
 // What a real browser knows and jsdom does not: measured sizes, where a handle is really drawn, pointer
 // capture, the wheel. Each test is a behaviour that has gone wrong, or could only be seen, in a browser —
 // see plan.md. They drive the demo (index.html + demo/), which has every feature on.
-import { expect, test, type Locator, type Page } from '@playwright/test';
-
-interface View {
-  x: number;
-  y: number;
-  zoom: number;
-}
-
-/** The viewport element's `translate(Xpx, Ypx) scale(Z)`, as numbers. */
-async function view(page: Page): Promise<View> {
-  const style = await page.locator('.react-flow__viewport').evaluate((el) => (el as HTMLElement).style.transform);
-  const match = /translate\(([-\d.e]+)px,\s*([-\d.e]+)px\)\s*scale\(([-\d.e]+)\)/.exec(style);
-  if (!match) throw new Error(`unexpected viewport transform: ${style}`);
-  return { x: Number(match[1]), y: Number(match[2]), zoom: Number(match[3]) };
-}
-
-async function centre(locator: Locator): Promise<{ x: number; y: number }> {
-  const box = await locator.boundingBox();
-  if (!box) throw new Error('not visible');
-  return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
-}
-
-const node = (page: Page, id: string) => page.locator(`.react-flow__node[data-id="${id}"]`);
-const handle = (page: Page, nodeId: string, handleId: string) =>
-  page.locator(`.react-flow__handle[data-nodeid="${nodeId}"][data-handleid="${handleId}"]`);
-const edge = (page: Page, id: string) => page.locator(`[data-testid="rf__edge-${id}"]`);
+import { expect, test, type Page } from '@playwright/test';
+import { centre, edge, handle, node, view } from './helpers.ts';
 
 /**
  * A point of empty canvas: inside the pane, clear of every node and of the demo's own widgets — the
