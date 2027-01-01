@@ -35,7 +35,7 @@ These pages describe the current `main`. What is newer than the latest release o
 | [Without React](vanilla.md) | `createFlow` and `<flowinger-canvas>`: the canvas for plain JavaScript, Vue, Svelte, Angular or any page (experimental) |
 | [Theming](theming.md) | The `--flowinger-*` CSS variables |
 | [Server rendering](server-rendering.md) | What renders on the server and what waits for the client |
-| [What 3.0 promises](stability.md) | What semantic versioning covers, and what it does not; how long 1.x is fixed |
+| [What 3.0 promises](stability.md) | What semantic versioning covers, and what it does not; how long 2.x and 1.x get fixes |
 | [Upgrading](upgrading.md) | To 3.0 (`MiniMap`'s defaults), to 2.0 (React Flow 13: margins, changesets, ES modules) and to 1.0, and how to be ready on 1.1 and 0.9 |
 
 ## Coming from React Flow

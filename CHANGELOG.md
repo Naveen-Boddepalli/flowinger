@@ -15,6 +15,8 @@ The design notes behind each release — what was measured, what was tried and d
 - **`flowinger/vanilla` is experimental**: it may change in a minor release, with a line here. The other entry points
   3.0 adds, `flowinger/ui`, `/layout` and `/devtools`, are covered by semantic versioning like the rest.
   [What 3.0 promises](docs/stability.md) says so.
+- **2.x after 3.0**: fixes for security problems, crashes and regressions for three months after `3.0.0`, under npm's
+  `latest-2` tag. 1.x's six months, to 2027-05-22, do not change.
 
 ## [3.0.0-rc.1] - 2026-12-31
 

@@ -2,12 +2,15 @@
 
 ## Supported versions
 
-Flowinger is `0.x`. Fixes land on the latest minor version only; upgrade to receive them.
+Fixes land on the latest release. When a new major comes out, the one before keeps getting security fixes for a time
+([what 3.0 promises](docs/stability.md)).
 
 | Version | Supported |
 |---|---|
-| latest `0.x` release | yes |
-| anything older | no |
+| the latest release | yes |
+| 2.x, once 3.0.0 is out | for three months after `3.0.0` |
+| 1.x | until 2027-05-22, six months after `2.0.0` |
+| 0.x | no |
 
 ## Reporting a vulnerability
 

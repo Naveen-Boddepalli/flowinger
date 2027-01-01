@@ -2,9 +2,14 @@
 
 Flowinger follows [semantic versioning](https://semver.org), as it has since `1.0.0`: a change that breaks anything
 on this page waits for `4.0`, and a minor or patch release only adds or fixes. [Upgrading](upgrading.md) says what
-3.0, 2.0 and 1.0 changed, and the [changelog](../CHANGELOG.md) lists every release. 1.x gets fixes for security problems,
-crashes and regressions for six months after `2.0.0`, published to npm's `latest-1` tag; its docs are on the site under
-[`/v1/`](https://naveen-boddepalli.github.io/flowinger/v1/).
+3.0, 2.0 and 1.0 changed, and the [changelog](../CHANGELOG.md) lists every release.
+
+An older major gets fixes for security problems, crashes and regressions, and nothing new, for a time:
+
+| Version | Gets fixes until | On npm |
+|---|---|---|
+| 2.x | three months after `3.0.0` | `flowinger@latest-2` |
+| 1.x | six months after `2.0.0`: 2027-05-22 | `flowinger@latest-1`; its docs are on the site under [`/v1/`](https://naveen-boddepalli.github.io/flowinger/v1/) |
 
 ## Covered
 
@@ -60,4 +65,4 @@ against React Flow's latest release and its next one, so a change there is seen 
 Before a major release changes or removes something on this page, the minor release before it says so in
 development — a warning, once a page, naming what to do — and in the changelog, the way 0.9 did for 1.0, 1.1 for
 2.0 and 2.3 for 3.0. Releases go to npm from CI, with a provenance attestation: `latest` is the current release, `next` a release
-candidate, `latest-1` the last of 1.x.
+candidate, `latest-1` the last of 1.x, and `latest-2` will be 2.x's fixes made after `3.0.0`.

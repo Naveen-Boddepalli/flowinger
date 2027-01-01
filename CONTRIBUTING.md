@@ -142,6 +142,10 @@ the merge commit as above. While npm's `latest` is 1.x, a 1.x release goes to `l
 workflow publishes a version older than `latest`'s major to that major's dist-tag (`latest-1`), so `latest` stays on 2.x,
 and does not mark its GitHub release the latest.
 
+**A 2.x fix, once 3.0.0 is out.** The same, for three months after `3.0.0`, from a `v2` branch made from `main` just before
+3.0 is merged into it. Add `v2` beside `v1` in [`ci.yml`](.github/workflows/ci.yml)'s push branches, on both. The workflow
+publishes those releases under `latest-2`.
+
 **One-time setup**, on npmjs.com: the package's *Settings → Trusted Publisher → GitHub Actions*, with this
 repository's owner and name and the workflow file `release.yml` (the environment is left blank). Then, in
 *Publishing access*, choose "Require two-factor authentication and disallow tokens" — trusted publishing
