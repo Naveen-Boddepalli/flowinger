@@ -20,6 +20,12 @@ export interface UseAutoLayoutOptions extends LayeredLayoutOptions {
   animate?: boolean | number;
 }
 
+/** How many frames a fit waits for a controlled flow to render the layout. */
+const MAX_WAIT_FRAMES = 10;
+
+const isAt = (node: Node | undefined, { position }: Node): boolean =>
+  node !== undefined && node.position.x === position.x && node.position.y === position.y;
+
 /**
  * What a layout depends on: which nodes and edges there are, and the nodes' sizes — not where they are, so moving
  * a node by hand does not undo itself. Rounded, as a size measured again a fraction different is the same size.
@@ -60,6 +66,7 @@ export function useAutoLayout(options: UseAutoLayoutOptions = {}): { runLayout: 
   latest.current = options;
   const last = useRef<string | null>(null);
   const laidOnce = useRef(false);
+  const latestRun = useRef<symbol | null>(null);
 
   const runLayout = useCallback(() => {
     const opts = latest.current;
@@ -73,11 +80,20 @@ export function useAutoLayout(options: UseAutoLayoutOptions = {}): { runLayout: 
           ? treeLayout(nodes, edges, opts)
           : layeredLayout(nodes, edges, opts);
     const fit = opts.fitView ?? true;
+    const run = (latestRun.current = Symbol('layout'));
     const fitNow = () => {
-      // After the new positions have been drawn, so the fit is to them.
-      if (fit !== false && typeof requestAnimationFrame !== 'undefined') {
-        requestAnimationFrame(() => void flow.fitView(fit === true ? undefined : fit));
-      }
+      if (fit === false || typeof requestAnimationFrame === 'undefined') return;
+      // A controlled flow has the new positions only once its owner has rendered them, which can be after the next
+      // frame: a fit before that is to where the nodes were. So wait for one that moves to arrive, for a few frames
+      // and no more — an owner may put it elsewhere (a `nodeExtent`, a grid), or leave it where it is.
+      const moves = laid.find((n) => !isAt(flow.getNode(n.id), n));
+      let frames = 0;
+      const attempt = () => {
+        if (latestRun.current !== run) return; // a newer layout fits for itself
+        if (moves && frames++ < MAX_WAIT_FRAMES && !isAt(flow.getNode(moves.id), moves)) requestAnimationFrame(attempt);
+        else void flow.fitView(fit === true ? undefined : fit);
+      };
+      requestAnimationFrame(attempt);
     };
     const duration = opts.animate === true ? 300 : typeof opts.animate === 'number' ? opts.animate : 0;
     if (duration > 0 && laidOnce.current) void animateNodes(flow, laid, { duration }).then(fitNow);

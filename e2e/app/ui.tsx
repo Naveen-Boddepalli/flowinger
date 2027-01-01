@@ -1,7 +1,7 @@
 // The UI kit, automatic layout and the dev tools on one canvas. `?tool=lasso|draw|erase` starts a drawing tool,
 // `?layout` lays out by itself, `?devtools` turns the three tools on. What the graph holds is on `window.graph`.
 import { createRoot } from 'react-dom/client';
-import { ReactFlow, Panel, useEdgesState, useNodesState, type Edge, type Node } from '../../src/index.ts';
+import { ReactFlow, Panel, useEdgesState, useNodesState, useReactFlow, type Edge, type Node } from '../../src/index.ts';
 import {
   ContextMenu,
   Eraser,
@@ -41,9 +41,11 @@ const nodeTypes = { freehand: FreehandNode };
 
 function AutoLayout() {
   const { runLayout } = useAutoLayout({ direction: 'LR' });
+  const { fitView } = useReactFlow();
   return (
     <Panel position="top-center">
       <button onClick={runLayout}>Tidy up</button>
+      <button onClick={() => void fitView()}>Fit now</button>
     </Panel>
   );
 }

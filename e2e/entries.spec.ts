@@ -163,6 +163,12 @@ test('useAutoLayout lays out measured nodes, fits them, and tidies up on demand'
   await expect.poll(async () => (await xs()).b === (await xs()).c).toBe(true); // both a rank after a
   const laid = await xs();
   expect(laid.b).toBeGreaterThan(laid.a! + 120);
+  // Fitted to where the layout put them, not to where they were: fitting again changes nothing.
+  await page.waitForTimeout(300);
+  const fitted = await view(page);
+  await page.getByRole('button', { name: 'Fit now' }).click();
+  await page.waitForTimeout(50);
+  expect(await view(page)).toEqual(fitted);
 
   const from = await centre(node(page, 'b'));
   await drag(page, from, { x: from.x, y: from.y + 80 });

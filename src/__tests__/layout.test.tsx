@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { FlowingerCanvas } from '../FlowingerCanvas.tsx';
 import { applyNodeChanges } from '../changes.ts';
 import { layeredLayout, treeLayout, useAutoLayout, type LayoutDirection } from '../layout/index.ts';
-import { Position, type Edge, type Node, type NodeChange } from '../types.ts';
+import { Position, type Edge, type FlowingerInstance, type Node, type NodeChange } from '../types.ts';
 
 const W = 100;
 const H = 40;
@@ -229,6 +229,34 @@ describe('useAutoLayout', () => {
     });
     expect(top(view.container, 'c')).toContain(`${2 * (H + 60)}px`);
     expect(top(view.container, 'a')).not.toContain('500px');
+  });
+
+  it('fits the view to the new positions, when a controlled flow renders them some frames later', async () => {
+    // jsdom lays nothing out, so the pane has no size to fit to unless it is given one.
+    const width = vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(800);
+    const height = vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(600);
+    let flow: FlowingerInstance | undefined;
+    const Late = () => {
+      const [nodes, setNodes] = useState([n('a'), n('b'), n('c')]);
+      const late = (c: NodeChange[]) => void setTimeout(() => setNodes((ns) => applyNodeChanges(c, ns)), 40);
+      return (
+        <div style={{ width: 800, height: 600 }}>
+          <FlowingerCanvas nodes={nodes} edges={[e('a', 'b'), e('b', 'c')]} onNodesChange={late} onInit={(f) => (flow = f)}>
+            <Auto options={{ fitView: true }} />
+          </FlowingerCanvas>
+        </div>
+      );
+    };
+    render(<Late />);
+    // Short steps: `act` holds back every render until it returns.
+    for (let i = 0; i < 25; i++) await act(() => new Promise((r) => setTimeout(r, 10)));
+    expect(flow!.getNode('c')!.position.y).toBe(2 * (H + 60));
+    const got = flow!.getViewport();
+    await act(async () => void flow!.fitView());
+    expect(got).toEqual(flow!.getViewport());
+    expect(got).not.toEqual({ x: 0, y: 0, zoom: 1 });
+    width.mockRestore();
+    height.mockRestore();
   });
 
   it('runs a layout of your own, and not at all when disabled', async () => {
