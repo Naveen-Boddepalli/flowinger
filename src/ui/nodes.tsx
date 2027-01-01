@@ -9,7 +9,7 @@ type DivProps = HTMLAttributes<HTMLDivElement>;
 
 export interface BaseNodeProps extends DivProps {
   /** Draws the selected outline. Pass the node's own `selected` (from `NodeProps`). */
-  selected?: boolean;
+  selected?: boolean | undefined;
 }
 
 const baseNodeStyle: CSSProperties = {
@@ -192,7 +192,7 @@ export type NodeStatus = 'initial' | 'loading' | 'success' | 'error';
 
 export interface NodeStatusIndicatorProps {
   /** Default `'initial'`: nothing is drawn. */
-  status?: NodeStatus;
+  status?: NodeStatus | undefined;
   /**
    * How `loading` is shown: `'border'` (default) marches a dashed outline round the node, `'overlay'` covers it
    * with a spinner. `success` and `error` are a coloured outline either way.

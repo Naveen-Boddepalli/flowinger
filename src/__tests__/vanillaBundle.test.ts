@@ -3,6 +3,7 @@
 // nothing — not React, and no chunk shared with the React entries (a bundler once grouped a React hook with the
 // store there). And bundled into an app, it must carry no React either: one engine module reaching a React feature
 // through another got a hook in once.
+import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -54,6 +55,33 @@ describe('flowinger/vanilla', () => {
   it('carries no React into an app', () => {
     expect(app).not.toMatch(/from\s*["']react/);
   });
+
+  it('type-checks in an app with no React types, and still checks', () => {
+    // Out of the repository, so `react` does not resolve; `skipLibCheck` off, so the package's own declarations count.
+    const tsc = resolve(import.meta.dirname, '../../node_modules/.bin/tsc');
+    const root = resolve(import.meta.dirname, '../..');
+    execFileSync(tsc, ['-p', 'tsconfig.build.json', '--outDir', join(workDir, 'types')], { cwd: root });
+    const consumer = join(workDir, 'consumer.ts');
+    writeFileSync(
+      consumer,
+      `import { createFlow, type Edge, type Flow, type Node } from './types/vanilla/index';
+type IsAny<T> = 0 extends 1 & T ? true : false;
+const typed = <T extends false>(): T | void => {};
+typed<IsAny<Node>>(); typed<IsAny<Edge>>(); typed<IsAny<Flow>>(); typed<IsAny<Node['position']>>();
+// @ts-expect-error a node needs a position
+const bad: Node = { id: 'a', data: {} };
+createFlow(document.body, { nodes: [bad], onNodeClick: (event, node) => { event.preventDefault(); node.id.trim(); } });
+`,
+    );
+    const args = '--noEmit --strict --skipLibCheck false --target ES2022 --module ESNext --moduleResolution Bundler --lib ES2022,DOM,DOM.Iterable --types'.split(' ');
+    let errors = '';
+    try {
+      execFileSync(tsc, [...args, '', consumer], { cwd: workDir, stdio: 'pipe' });
+    } catch (error) {
+      errors = String((error as { stdout?: Buffer }).stdout);
+    }
+    expect(errors).toBe('');
+  }, 60_000);
 
   it('stays small', () => {
     // 25.1 kB minified and gzipped when the element landed: the store, selecting, dragging, connecting, deleting, the

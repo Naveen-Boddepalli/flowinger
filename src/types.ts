@@ -1,3 +1,4 @@
+/** @ts-ignore An app on `flowinger/vanilla` has no `@types/react`: these are `any` there, and no error. */
 import type {
   AriaRole,
   CSSProperties,
@@ -7,6 +8,8 @@ import type {
   ReactNode,
   SVGAttributes,
 } from 'react';
+/** @ts-ignore An app on `flowinger/vanilla` has no `@types/react`: these are `any` there, and no error. */
+import type * as React from 'react';
 import type { EdgeChangeset, NodeChangeset } from './changes.ts';
 import type { Padding } from './geometry.ts';
 import type { PassThroughHtml } from './attributes.ts';

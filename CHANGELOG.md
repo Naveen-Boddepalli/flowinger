@@ -17,6 +17,20 @@ The design notes behind each release — what was measured, what was tried and d
   [What 3.0 promises](docs/stability.md) says so.
 - **2.x after 3.0**: fixes for security problems, crashes and regressions for three months after `3.0.0`, under npm's
   `latest-2` tag. 1.x's six months, to 2027-05-22, do not change.
+- **`step` and `smoothstep` edges go round their nodes.** They ignored which way the target handle faces, so an edge to
+  a node behind its source ran back through the source, and one into the top of a node came in from the side. They now
+  leave and enter straight out of both handles, on React Flow's routes, and the label sits on the longest stretch.
+  Edges between handles that face each other, the usual case, are drawn as before. `getSmoothStepPath`, `SmoothStepEdge`,
+  `StepEdge`, the connection line and `flowinger/vanilla` all follow.
+
+### Fixed
+
+- **`useAutoLayout` fits the view to the new positions.** In a controlled flow the first fit could come before React had
+  rendered the layout, and so was to where the nodes had been, leaving some out of view.
+- **`flowinger/vanilla` type-checks without React.** With `skipLibCheck` off, an app with no `@types/react` got errors
+  from the package's own declarations.
+- **`BaseNode`'s `selected` and `NodeStatusIndicator`'s `status` take `undefined`**, so passing a node's own straight on
+  compiles under `exactOptionalPropertyTypes`.
 
 ## [3.0.0-rc.1] - 2026-12-31
 

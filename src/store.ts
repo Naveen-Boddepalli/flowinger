@@ -1,3 +1,5 @@
+/** @ts-ignore An app on `flowinger/vanilla` has no `@types/react`: these are `any` there, and no error. */
+import type * as React from 'react';
 import { EdgeChangeset, NodeChangeset } from './changes.ts';
 import { resolveFeatures, type EngineContext, type Feature, type FeatureEvent } from './features.ts';
 import { absolutePositionOf, treeInfo } from './parents.ts';
