@@ -254,36 +254,37 @@ export function getStraightPath({
  * a side is too short to give it that much. A radius of 0 leaves square corners.
  */
 function roundedPolyline(points: readonly (readonly [number, number])[], radius: number): string {
-  const f = (n: number) => n.toFixed(2);
-  const first = points[0];
-  const last = points[points.length - 1];
-  if (!first || !last) return '';
-  let d = `M ${f(first[0])} ${f(first[1])}`;
-  for (let i = 1; i < points.length - 1; i += 1) {
-    const prev = points[i - 1];
-    const corner = points[i];
+  const at = (x: number, y: number) => `${x.toFixed(2)} ${y.toFixed(2)}`;
+  let d = '';
+  let prev: readonly [number, number] | undefined;
+  points.forEach((point, i) => {
+    const [x, y] = point;
     const next = points[i + 1];
-    if (!prev || !corner || !next) continue;
-    const before = Math.hypot(corner[0] - prev[0], corner[1] - prev[1]);
-    const after = Math.hypot(next[0] - corner[0], next[1] - corner[1]);
-    const r = Math.min(radius, before / 2, after / 2);
-    if (r <= 0) {
-      d += ` L ${f(corner[0])} ${f(corner[1])}`;
-      continue;
+    if (!prev || !next) d += `${prev ? ' L' : 'M'} ${at(x, y)}`;
+    else {
+      const [inX, inY, outX, outY] = [x - prev[0], y - prev[1], next[0] - x, next[1] - y];
+      if (inX * outY === inY * outX) return; // on the line between its neighbours: no corner
+      const before = Math.hypot(inX, inY);
+      const after = Math.hypot(outX, outY);
+      const r = Math.min(radius, before / 2, after / 2);
+      d +=
+        r > 0
+          ? ` L ${at(x - (inX / before) * r, y - (inY / before) * r)} Q ${at(x, y)} ${at(x + (outX / after) * r, y + (outY / after) * r)}`
+          : ` L ${at(x, y)}`;
     }
-    const inX = corner[0] - ((corner[0] - prev[0]) / before) * r;
-    const inY = corner[1] - ((corner[1] - prev[1]) / before) * r;
-    const outX = corner[0] + ((next[0] - corner[0]) / after) * r;
-    const outY = corner[1] + ((next[1] - corner[1]) / after) * r;
-    d += ` L ${f(inX)} ${f(inY)} Q ${f(corner[0])} ${f(corner[1])} ${f(outX)} ${f(outY)}`;
-  }
-  return `${d} L ${f(last[0])} ${f(last[1])}`;
+    prev = point;
+  });
+  return d;
 }
 
+/** How far a step path goes straight out of a handle before it may turn. React Flow's `offset`. */
+const STEP_OFFSET = 20;
+
 /**
- * Generates an orthogonal SVG path between two points: out of the source, across
- * halfway, then into the target. Corners are rounded by `borderRadius` (default
- * 5); give 0 for square ones.
+ * Generates an orthogonal SVG path between two points: straight out of the source's side, across, and straight into
+ * the target's, going round where the target is behind the source rather than back through it. The routes are React
+ * Flow's, but for two handles that face each other less than 40 apart: halfway across there too, where React Flow's
+ * doubles back on itself. Corners are rounded by `borderRadius` (default 5); give 0 for square ones.
  */
 export function getSmoothStepPath({
   sourceX,
@@ -291,14 +292,42 @@ export function getSmoothStepPath({
   sourcePosition = Position.Bottom,
   targetX,
   targetY,
+  targetPosition = Position.Top,
   borderRadius = 5,
 }: GetSmoothStepPathParams): PathResult {
-  const isHorizontal = sourcePosition === Position.Left || sourcePosition === Position.Right;
-  const [labelX, labelY, offsetX, offsetY] = getEdgeCenter({ sourceX, sourceY, targetX, targetY });
-  const points: [number, number][] = isHorizontal
-    ? [[sourceX, sourceY], [labelX, sourceY], [labelX, targetY], [targetX, targetY]]
-    : [[sourceX, sourceY], [sourceX, labelY], [targetX, labelY], [targetX, targetY]];
-  return [roundedPolyline(points, borderRadius), labelX, labelY, offsetX, offsetY];
+  // Worked out along the axis the source faces (`u`) and across it (`v`), and turned back at the end.
+  const sideways = sourcePosition === Position.Left || sourcePosition === Position.Right;
+  const turn = (x: number, y: number): [number, number] => (sideways ? [x, y] : [y, x]);
+  const way = (side: Position) => (side === Position.Right || side === Position.Bottom ? 1 : -1);
+  const out = way(sourcePosition);
+  const sameAxis = (targetPosition === Position.Left || targetPosition === Position.Right) === sideways;
+  const [su, sv] = turn(sourceX, sourceY);
+  const [tu, tv] = turn(targetX, targetY);
+  // Where the path has cleared each handle, and may turn.
+  const clear = way(targetPosition) * STEP_OFFSET;
+  const au = su + out * STEP_OFFSET;
+  const bu = sameAxis ? tu + clear : tu;
+  const bv = sameAxis ? tv : tv + clear;
+
+  const [centerX, centerY, offsetX, offsetY] = getEdgeCenter({ sourceX, sourceY, targetX, targetY });
+  const [mu, mv] = turn(centerX, centerY);
+  let label = [mu, mv] as const;
+  let middle: (readonly [number, number])[];
+  if (sameAxis && clear * out < 0) {
+    // Facing each other: across halfway when the target is in front of the source, else out and round it.
+    middle = (tu - su) * out > 0 ? [[mu, sv], [mu, tv]] : [[au, sv], [au, mv], [bu, mv], [bu, tv]];
+  } else {
+    // One corner: straight on and then over, unless that turns back on the source or comes at the target from behind.
+    const straightOn = (bu - au) * out >= 0 && (sameAxis || (bv - sv) * clear <= 0);
+    const corner = straightOn ? ([bu, sv] as const) : ([au, bv] as const);
+    middle = [[au, sv], corner, [bu, bv]];
+    // The label goes on the longer of the two sides.
+    const longer = Math.abs(bu - au) - Math.abs(bv - sv);
+    label = longer > 0 || (longer === 0 && sideways) ? [(au + bu) / 2, corner[1]] : [corner[0], (sv + bv) / 2];
+  }
+
+  const points = [[su, sv] as const, ...middle, [tu, tv] as const].map((p) => turn(...p));
+  return [roundedPolyline(points, borderRadius), ...turn(...label), offsetX, offsetY];
 }
 
 /** What an edge's path is: where it goes, and where its label sits. */

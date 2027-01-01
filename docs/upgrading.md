@@ -8,8 +8,8 @@ docs are on the site under [`/v1/`](https://naveen-boddepalli.github.io/flowinge
 
 *3.0 is a release candidate: `npm install flowinger@next` to try it. `npm install flowinger` still gives you 2.x.*
 
-3.0 changes one thing an app on 2.x may notice, `MiniMap`'s defaults, and adds four entry points. The core and the
-whole canvas are the same size. 2.x gets fixes for security problems, crashes and regressions for three months after
+3.0 changes two things an app on 2.x may notice, `MiniMap`'s defaults and the route of some `step` and `smoothstep`
+edges, and adds four entry points. The core is the same size, and the whole canvas 0.2 kB larger. 2.x gets fixes for security problems, crashes and regressions for three months after
 `3.0.0` ([which versions get fixes](stability.md)).
 
 ### In short
@@ -19,8 +19,9 @@ whole canvas are the same size. 2.x gets fixes for security problems, crashes an
 | renders `<MiniMap />` without a `position` | it is pinned to the canvas's **bottom right**, as in React Flow (it sat where you put it) | nothing, to have React Flow's; `position={null}` to keep it where it is, in a sidebar say |
 | lets people click or drag the minimap to move the view, without saying `pannable` | the minimap **does not pan** unless `pannable`, as in React Flow (it did) | add `pannable` (it works on 2.x too) |
 | renders `<MiniMap zoomable />` without a `zoomStep` | a wheel tick over it zooms **a tenth as far**: `zoomStep` is 1, as in React Flow 13 (it was 10) | pass `zoomStep={10}` for 2.x's |
+| draws `step` or `smoothstep` edges between handles that do not face each other, or to a node behind the source | they **go round** the nodes and into the side the target faces, as in React Flow (they cut back through the source) | nothing; a label on such an edge moves with it |
 
-2.3 says each of these in development, once a page, where your app will notice it: upgrade to 2.3 first and look at the
+2.3 says each of the minimap's in development, once a page, where your app will notice it: upgrade to 2.3 first and look at the
 console. `pannable` and `zoomStep` mean the same in 2.x, so you can set them before you upgrade. `position={null}` is new in
 3.0 (2.x's types take no `null`); in 2.x, leaving `position` out already keeps the minimap where you put it.
 
