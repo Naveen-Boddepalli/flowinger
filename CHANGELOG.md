@@ -8,6 +8,14 @@ API; each change that did is listed under **Changed**.
 The design notes behind each release — what was measured, what was tried and dropped — are in
 [`plan.md`](plan.md).
 
+## [Unreleased]
+
+### Changed
+
+- **`flowinger/vanilla` is experimental**: it may change in a minor release, with a line here. The other entry points
+  3.0 adds, `flowinger/ui`, `/layout` and `/devtools`, are covered by semantic versioning like the rest.
+  [What 3.0 promises](docs/stability.md) says so.
+
 ## [3.0.0-rc.1] - 2026-12-31
 
 **A release candidate for Flowinger 3.0**, published to the `next` dist-tag (`npm install flowinger@next`); `latest` stays

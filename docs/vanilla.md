@@ -5,6 +5,10 @@ server-rendered page, anything. It runs on the same engine as `<ReactFlow>`: the
 selecting, dragging, connecting and deleting. Only the drawing is its own, done with the DOM. It imports nothing,
 React included, and adds 29.8 kB gzipped to an app (30.9 kB with the custom element).
 
+> **Experimental.** This entry point is new in 3.0 and not covered by [what 3.0 promises](stability.md#not-covered): it
+> may change in a minor release, and the [changelog](../CHANGELOG.md) will say when it does. Pin the minor version
+> (`~3.0.0`) if you depend on it.
+
 Install it as usual (`npm install flowinger`). React is an optional peer dependency, so an app without React
 does not get it.
 

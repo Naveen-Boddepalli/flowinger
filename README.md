@@ -32,11 +32,12 @@
   <img src="docs/assets/demo.png" alt="Flowinger's demo: plan operators as HTML nodes joined by labelled SVG edges, a sub-flow group, a minimap and zoom controls" width="780" />
 </p>
 
-> **Status:** `2.0` — [semantic versioning](docs/stability.md): a change that breaks what that page covers waits
-> for `3.0`. It is what [QueryLens](https://query-lens.1234naveenboddepalli.workers.dev) draws its diagrams with, and
+> **Status:** `3.0` — [semantic versioning](docs/stability.md): a change that breaks what that page covers waits
+> for `4.0`. It is what [QueryLens](https://query-lens.1234naveenboddepalli.workers.dev) draws its diagrams with, and
 > its API follows React Flow 13's (13.1.0), keeping every name of 12's;
-> [Upgrading](docs/upgrading.md) says what 2.0 and 1.0 changed. These docs describe `main`; what is newer than the latest npm
-> release is listed under *Unreleased* there.
+> [Upgrading](docs/upgrading.md) says what 3.0, 2.0 and 1.0 changed. These docs describe `main`; what is newer than the latest npm
+> release is listed under *Unreleased* there. The canvas without React, [`flowinger/vanilla`](docs/vanilla.md), is
+> experimental: it may change in a minor release.
 
 ## Why Flowinger
 
@@ -47,7 +48,7 @@
 - **Your components are the nodes.** Anything you can render in a `div` is a node; handles are measured where
   they are really drawn, so an edge follows a handle you moved with CSS.
 - **An API you already know.** React Flow's names for components, hooks, props, class names, `data-testid`s and
-  types — all [220 of React Flow 13's exports](docs/react-flow-coverage.md) (and 12's), and **every one of the 303 members** of the props,
+  types — all [221 of React Flow 13's exports](docs/react-flow-coverage.md) (and 12's), and **every one of the 301 members** of the props,
   instance and components you write against *does something* (the audit counts a name that compiles and does
   nothing apart, and there are none) — measured from its own type declarations, with a
   [migration guide](docs/migrating-from-react-flow.md). `<ReactFlow>` has React Flow's defaults, so moving from
@@ -55,6 +56,9 @@
 - **The "pro" extras, free.** [Undo/redo, copy and paste, snap guides, export, smart edges, flowchart shapes
   and a collapsible tree](docs/pro.md), each its own entry point (`flowinger/history`…), so they cost the core
   nothing unless you import them.
+- **More in the box.** [Ready-made nodes, edges and panels](docs/ui.md), [automatic layout](docs/layout.md) and
+  [dev tools](docs/devtools.md), each its own entry point too, and, as an experiment, [the canvas without
+  React](docs/vanilla.md) for plain JavaScript, Vue, Svelte or Angular.
 - **Server rendering that works.** Renders and hydrates on React 18 and 19, with the first paint already framed.
 - **Accessible when you ask.** Keyboard navigation, focusable nodes and edges, ARIA fields — opt-in, so a page
   that only shows a diagram does not gain tab stops it did not want.
@@ -63,7 +67,7 @@
 
 ## At a glance: Flowinger and React Flow
 
-| | Flowinger 2 | React Flow 13 (`@xyflow/react` 13.0.2) |
+| | Flowinger | React Flow 13 (`@xyflow/react` 13.0.2) |
 |---|---|---|
 | Runtime dependencies | **0** | 4 direct (`@xyflow/system`, `zustand`, `classcat`, `react-compiler-runtime`), plus `d3-zoom`, `d3-drag`, `d3-selection`… through `@xyflow/system` |
 | Stylesheet to import | **None** (CSS variables) | `@xyflow/react/dist/style.css` |
