@@ -8,7 +8,11 @@ API; each change that did is listed under **Changed**.
 The design notes behind each release — what was measured, what was tried and dropped — are in
 [`plan.md`](plan.md).
 
-## [Unreleased]
+## [3.0.0-rc.2] - 2027-01-02
+
+The second candidate for 3.0, on the `next` dist-tag: [rc.1](#300-rc1---2026-12-31) with `step` and `smoothstep` edges
+that go round their nodes, which an app on 2.x may notice, and the fixes below. React Flow is still at 13.1.0.
+What 3.0 means for an app: [Upgrading to 3.0](docs/upgrading.md#upgrading-to-30).
 
 ### Changed
 
@@ -1030,6 +1034,7 @@ First release.
   features, about 23 kB with all of them.
 - Server rendering and hydration on React 18 and 19.
 
+[3.0.0-rc.2]: https://github.com/Naveen-Boddepalli/flowinger/compare/v3.0.0-rc.1...v3.0.0-rc.2
 [3.0.0-rc.1]: https://github.com/Naveen-Boddepalli/flowinger/compare/v2.3.2...v3.0.0-rc.1
 [2.3.2]: https://github.com/Naveen-Boddepalli/flowinger/compare/v2.3.1...v2.3.2
 [2.3.1]: https://github.com/Naveen-Boddepalli/flowinger/compare/v2.3.0...v2.3.1
