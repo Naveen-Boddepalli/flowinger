@@ -1,3 +1,4 @@
+/** @ts-ignore An app on `flowinger/vanilla` has no `@types/react`: these are `any` there, and no error. */
 import {
   memo,
   useId,
@@ -6,6 +7,7 @@ import {
   type CSSProperties,
   type ComponentType,
   type KeyboardEvent as ReactKeyboardEvent,
+  type MemoExoticComponent,
   type ReactElement,
   type MouseEvent as ReactMouseEvent,
 } from 'react';
@@ -418,7 +420,9 @@ const CustomEdge = /*#__PURE__*/ memo(function CustomEdge({
   );
 });
 
-export const FlowingerEdges = /*#__PURE__*/ memo(function FlowingerEdges(props: FlowingerEdgesProps) {
+// Its type is written out so that the declaration has no `import("react")` of its own, which an app without React
+// could not resolve.
+export const FlowingerEdges: MemoExoticComponent<(props: FlowingerEdgesProps) => ReactElement> = /*#__PURE__*/ memo(function FlowingerEdges(props: FlowingerEdgesProps) {
   const {
     edges,
     nodes,

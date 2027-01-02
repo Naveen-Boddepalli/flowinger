@@ -1,8 +1,46 @@
 # Upgrading
 
-What changed in each major version, and how to upgrade: [to 2.0](#upgrading-to-20) from 1.x, and
-[to 1.0](#upgrading-to-10) from `0.x`. What a major version covers is on [its own page](stability.md), and the 1.x
+What changed in each major version, and how to upgrade: [to 3.0](#upgrading-to-30) from 2.x,
+[to 2.0](#upgrading-to-20) from 1.x, and [to 1.0](#upgrading-to-10) from `0.x`. What a major version covers is on [its own page](stability.md), and the 1.x
 docs are on the site under [`/v1/`](https://naveen-boddepalli.github.io/flowinger/v1/).
+
+## Upgrading to 3.0
+
+*3.0 is a release candidate: `npm install flowinger@next` to try it. `npm install flowinger` still gives you 2.x.*
+
+3.0 changes two things an app on 2.x may notice, `MiniMap`'s defaults and the route of some `step` and `smoothstep`
+edges, and adds four entry points. The core is the same size, and the whole canvas 0.3 kB larger. 2.x gets fixes for security problems, crashes and regressions for three months after
+`3.0.0` ([which versions get fixes](stability.md)).
+
+### In short
+
+| If your app… | In 3.0 | To upgrade |
+|---|---|---|
+| renders `<MiniMap />` without a `position` | it is pinned to the canvas's **bottom right**, as in React Flow (it sat where you put it) | nothing, to have React Flow's; `position={null}` to keep it where it is, in a sidebar say |
+| lets people click or drag the minimap to move the view, without saying `pannable` | the minimap **does not pan** unless `pannable`, as in React Flow (it did) | add `pannable` (it works on 2.x too) |
+| renders `<MiniMap zoomable />` without a `zoomStep` | a wheel tick over it zooms **a tenth as far**: `zoomStep` is 1, as in React Flow 13 (it was 10) | pass `zoomStep={10}` for 2.x's |
+| draws `step` or `smoothstep` edges between handles that do not face each other, or to a node behind the source | they **go round** the nodes and into the side the target faces, as in React Flow (they cut back through the source) | nothing; a label on such an edge moves with it |
+
+2.3 says each of the minimap's in development, once a page, where your app will notice it: upgrade to 2.3 first and look at the
+console. `pannable` and `zoomStep` mean the same in 2.x, so you can set them before you upgrade. `position={null}` is new in
+3.0 (2.x's types take no `null`); in 2.x, leaving `position` out already keeps the minimap where you put it.
+
+### What is new
+
+What 3.0 adds comes in entry points of their own, which an app that does not import them never loads:
+
+| Import | What it is |
+|---|---|
+| [`flowinger/ui`](ui.md) | Ready-made nodes, edges and panels — `BaseNode`, `NodeStatusIndicator`, `ButtonEdge`, `DataEdge`, `ZoomSlider`, `NodeSearch`, `NodePalette`, `LassoSelection`, `FreehandDraw`, `Eraser`, `ContextMenu`, `Rulers` and more. About 10 kB gzipped |
+| [`flowinger/layout`](layout.md) | `layeredLayout`, `treeLayout`, `useAutoLayout` and `animateNodes`, with no dependency. 2.4 kB |
+| [`flowinger/devtools`](devtools.md) | `DevTools`: the viewport, a card per node, a log of every change. 1.8 kB, for development |
+| [`flowinger/vanilla`](vanilla.md) | The canvas without React: `createFlow` and the `<flowinger-canvas>` element, for plain JavaScript or any framework. 29.8 kB, React not needed. [Experimental](stability.md#not-covered): it may change in a minor release |
+
+If you lay out with dagre today, `flowinger/layout` can take its place, or keep it: `useAutoLayout({ algorithm })`
+takes dagre or ELK as well. If you copied React Flow's UI components into your project, the kit has components of
+the same names; check each one's props in [the UI kit](ui.md) before swapping it in.
+
+The new [workflow-builder example](../examples/workflow) puts the three together.
 
 ## Upgrading to 2.0
 

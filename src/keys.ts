@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import { isEditable } from './pointer.ts';
 import type { KeyCode } from './types.ts';
 
@@ -33,7 +32,7 @@ const lower = (part: string) => part.toLowerCase();
 /**
  * Whether a key code — a key (`'Shift'`, `'z'`, `'Space'`), a combination (`'Meta+z'`) or a list of them, any
  * of which counts — is held, as an event says: a modifier from the event's own flags, which are right at the
- * moment of the gesture; any other key from the keys {@link useKeyTracking} has seen go down. `null` and
+ * moment of the gesture; any other key from the keys {@link trackKeys} has seen go down. `null` and
  * `undefined` are never held. Matches `KeyboardEvent.key` or `.code`, ignoring case.
  */
 export function isKeyHeld(code: KeyCode | null | undefined, e: Modifiers): boolean {
@@ -47,38 +46,35 @@ export function isKeyHeld(code: KeyCode | null | undefined, e: Modifiers): boole
 }
 
 /** Whether a code names a key that is not a modifier, and so has to be tracked to be known. */
-const needsTracking = (code: KeyCode | null | undefined): boolean =>
+export const needsTracking = (code: KeyCode | null | undefined): boolean =>
   code != null &&
   (typeof code === 'string' ? [code] : code).some((combo) => parts(combo).some((p) => !(lower(p) in MODIFIER)));
 
 /**
- * Keeps track of which keys are down, while a canvas has a key code that needs it. One set of listeners on
- * the window for every canvas; none at all when the codes are only modifiers.
+ * Starts keeping track of which keys are down, and returns what stops it. One set of listeners on the window for
+ * every canvas, however many ask; the keys are forgotten when the last one stops.
  */
-export function useKeyTracking(...codes: (KeyCode | null | undefined)[]): void {
-  const needed = codes.some(needsTracking);
-  useEffect(() => {
-    if (!needed || typeof window === 'undefined') return;
-    const names = (e: KeyboardEvent) => [e.key.toLowerCase(), e.code.toLowerCase()];
-    const press = (e: KeyboardEvent) => {
-      // Typing in a field is not holding a key for a gesture.
-      if (!isEditable(e.target ?? window)) for (const n of names(e)) down.add(n);
-    };
-    const release = (e: KeyboardEvent) => {
-      for (const n of names(e)) down.delete(n);
-    };
-    const reset = () => {
-      down.clear();
-    };
-    watchers++;
-    window.addEventListener('keydown', press);
-    window.addEventListener('keyup', release);
-    window.addEventListener('blur', reset);
-    return () => {
-      window.removeEventListener('keydown', press);
-      window.removeEventListener('keyup', release);
-      window.removeEventListener('blur', reset);
-      if (--watchers === 0) down.clear();
-    };
-  }, [needed]);
+export function trackKeys(): () => void {
+  if (typeof window === 'undefined') return () => undefined;
+  const names = (e: KeyboardEvent) => [e.key.toLowerCase(), e.code.toLowerCase()];
+  const press = (e: KeyboardEvent) => {
+    // Typing in a field is not holding a key for a gesture.
+    if (!isEditable(e.target ?? window)) for (const n of names(e)) down.add(n);
+  };
+  const release = (e: KeyboardEvent) => {
+    for (const n of names(e)) down.delete(n);
+  };
+  const reset = () => {
+    down.clear();
+  };
+  watchers++;
+  window.addEventListener('keydown', press);
+  window.addEventListener('keyup', release);
+  window.addEventListener('blur', reset);
+  return () => {
+    window.removeEventListener('keydown', press);
+    window.removeEventListener('keyup', release);
+    window.removeEventListener('blur', reset);
+    if (--watchers === 0) down.clear();
+  };
 }

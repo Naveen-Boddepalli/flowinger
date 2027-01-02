@@ -1,0 +1,25 @@
+{
+  "$schema": "https://raw.githubusercontent.com/stryker-mutator/stryker-js/master/packages/core/schema/stryker-schema.json",
+  "testRunner": "vitest",
+  "plugins": ["@stryker-mutator/vitest-runner"],
+  "coverageAnalysis": "perTest",
+  "ignoreStatic": true,
+  "mutate": [
+    "src/changes.ts",
+    "src/geometry.ts",
+    "src/handlePoint.ts",
+    "src/keys.ts",
+    "src/paths.ts",
+    "src/pointer.ts",
+    "src/layout/common.ts",
+    "src/layout/layered.ts",
+    "src/layout/tree.ts"
+  ],
+  "thresholds": { "high": 95, "low": 85, "break": 80 },
+  "ignorePatterns": ["dist", "demo-dist", "bench-dist", "e2e-dist", "site", "examples", "e2e", ".claude"],
+  "reporters": ["clear-text", "json", "html"],
+  "clearTextReporter": { "logTests": false, "allowColor": false },
+  "tempDirName": ".stryker-tmp",
+  "jsonReporter": { "fileName": "reports/mutation/mutation.json" },
+  "htmlReporter": { "fileName": "reports/mutation/index.html" }
+}

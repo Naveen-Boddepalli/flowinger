@@ -8,6 +8,117 @@ API; each change that did is listed under **Changed**.
 The design notes behind each release — what was measured, what was tried and dropped — are in
 [`plan.md`](plan.md).
 
+## [3.0.0-rc.2] - 2027-01-02
+
+The second candidate for 3.0, on the `next` dist-tag: [rc.1](#300-rc1---2026-12-31) with `step` and `smoothstep` edges
+that go round their nodes, which an app on 2.x may notice, and the fixes below. React Flow is still at 13.1.0.
+What 3.0 means for an app: [Upgrading to 3.0](docs/upgrading.md#upgrading-to-30).
+
+### Changed
+
+- **`flowinger/vanilla` is experimental**: it may change in a minor release, with a line here. The other entry points
+  3.0 adds, `flowinger/ui`, `/layout` and `/devtools`, are covered by semantic versioning like the rest.
+  [What 3.0 promises](docs/stability.md) says so.
+- **2.x after 3.0**: fixes for security problems, crashes and regressions for three months after `3.0.0`, under npm's
+  `latest-2` tag. 1.x's six months, to 2027-05-22, do not change.
+- **`step` and `smoothstep` edges go round their nodes.** They ignored which way the target handle faces, so an edge to
+  a node behind its source ran back through the source, and one into the top of a node came in from the side. They now
+  leave and enter straight out of both handles, on React Flow's routes, and the label sits on the longest stretch.
+  Edges between handles that face each other, the usual case, are drawn as before. `getSmoothStepPath`, `SmoothStepEdge`,
+  `StepEdge`, the connection line and `flowinger/vanilla` all follow.
+- **The whole canvas's size budget is 36 kB** (it was 35.5). It reads 35.51, 0.25 more than in rc.1, for the routes above.
+
+### Fixed
+
+- **A `step` or `smoothstep` arrow points into the side the target faces when the two handles are on one line.** An edge
+  to a node straight behind its source was one line back to it, so its arrow came in from the wrong side.
+- **A `smoothstep` corner is rounded by the whole of the sides it joins.** Near a handle it could be rounded less than
+  `borderRadius` asks, by up to a few pixels.
+- **`useAutoLayout` fits the view to the new positions.** In a controlled flow the first fit could come before React had
+  rendered the layout, and so was to where the nodes had been, leaving some out of view.
+- **`flowinger/vanilla` type-checks without React.** With `skipLibCheck` off, an app with no `@types/react` got errors
+  from the package's own declarations.
+- **`BaseNode`'s `selected` and `NodeStatusIndicator`'s `status` take `undefined`**, so passing a node's own straight on
+  compiles under `exactOptionalPropertyTypes`.
+
+## [3.0.0-rc.1] - 2026-12-31
+
+**A release candidate for Flowinger 3.0**, published to the `next` dist-tag (`npm install flowinger@next`); `latest` stays
+on 2.x. It adds four entry points (`flowinger/ui`, `flowinger/layout`, `flowinger/devtools`, `flowinger/vanilla`),
+printing and an example, and changes one thing an app on 2.x may notice: `MiniMap` takes React Flow's defaults.
+[Upgrading to 3.0](docs/upgrading.md#upgrading-to-30) says what to do. React Flow is still at 13.1.0, which 2.3 follows.
+
+### Breaking
+
+- **`MiniMap` takes React Flow 13's defaults**, as `<ReactFlow>` took React Flow's in 1.0: it is pinned
+  **bottom right** (it sat where you put it), it does **not pan** the view unless `pannable` (it did), and the wheel
+  over it, with `zoomable`, zooms with **`zoomStep` 1** (it was 10, which React Flow 12 had and 13.0.3 does not).
+  `position={null}` leaves it where you put it. And a press on a minimap that does not pan no longer pans the canvas
+  under it.
+
+### Added
+
+- **A UI kit, `flowinger/ui`**: ready-made pieces for a node editor, the free counterpart of React Flow's UI
+  component registry, as a package rather than code copied into your project. Nodes: `BaseNode` (with
+  `BaseNodeHeader`, `BaseNodeHeaderTitle`, `BaseNodeContent`, `BaseNodeFooter`), `LabeledHandle`,
+  `NodeStatusIndicator` (running, done or failed, as a marching outline or a spinner overlay), `PlaceholderNode` and
+  `DatabaseSchemaNode`. Edges: `ButtonEdge` (deletes through `deleteElements`, so the delete callbacks fire),
+  `EdgeButton`, `DataEdge` (a field of the source node's data, kept current) and `AnimatedSvgEdge`. Panels:
+  `ZoomSlider` and `NodeSearch` (a combobox; choosing a node moves the view to it and selects it as a click would).
+  `NodePalette`: drag a node kind onto the canvas, or click it or press Enter, to add one — on pointer events, so it
+  works with a finger and from the keyboard, where HTML drag and drop does neither. `LassoSelection`: draw round the
+  nodes to select, wholly inside or (`partial`) touched, Shift to add. Whiteboard tools: `FreehandDraw` makes each
+  stroke a `FreehandNode` (moved, resized and undone as nodes are), and `Eraser` deletes what a stroke rubs over,
+  edges hit along their curve, through `deleteElements` so the delete callbacks run. `ContextMenu`: right-click menus
+  for nodes, edges and the pane, with Duplicate, Delete, Select all and Fit view built in to keep or add to; it opens
+  from the keyboard's menu key too. `Rulers`: graph-unit rulers along the top and left that follow the pan and zoom,
+  mark the pointer and shade the selection.
+  No stylesheet and no Tailwind: styled inline from the `--flowinger-*` variables, so `colorMode="light"` reaches it;
+  two new ones, `--flowinger-success` and `--flowinger-error`. Renders on the server; animations stop under
+  `prefers-reduced-motion`. A separate entry point: the core and the whole canvas are unchanged, and the whole kit
+  adds 10.3 kB gzipped to an app. [The UI kit](docs/ui.md).
+- **The canvas without React, `flowinger/vanilla`**: `createFlow(container, options)` draws a canvas with the DOM on
+  the same engine as `<ReactFlow>` (the store, and the same selecting, dragging, connecting and deleting), and
+  `defineFlowingerElement()` registers `<flowinger-canvas>`, the same canvas as a custom element with properties,
+  attributes and events, for plain JavaScript, Vue, Svelte, Angular or any page. Node types are functions that return
+  an element or HTML; handles are marked with `data-handletype`. It imports nothing, React included, and adds
+  29.8 kB gzipped (30.9 kB with the element), with box selection, reconnecting, the keyboard, screen-reader
+  announcements and `onlyRenderVisibleElements`. To make it, the engine halves of dragging, connecting and selecting
+  moved into React-free modules (`installDrag`, `installConnect`, `installSelection`, `installBoxSelect`,
+  `installReconnect`); the React canvas is the same
+  size. React and React DOM are now optional peer dependencies, so npm does not install them in an app without
+  React. `createControls` and `createMiniMap` add the buttons and the overview, for the apps that import them.
+  [Without React](docs/vanilla.md).
+- **Dev tools, `flowinger/devtools`**: `DevTools`, a panel that turns on `ViewportLogger` (pan and zoom),
+  `NodeInspector` (a card under each node: id, type, position, size, state, data) and `ChangeLogger` (the latest
+  changes handed `onNodesChange` / `onEdgesChange`). Its own entry point, 1.8 kB gzipped. [Dev tools](docs/devtools.md).
+- **Automatic layout, `flowinger/layout`**, with no dependency: `layeredLayout` for directed graphs (cycles, long
+  edges, late inputs and sub-flows handled; 1,500 nodes in about 90 ms), `treeLayout` for trees (and graphs that
+  are nearly trees), both in four directions and reading measured sizes, and `useAutoLayout`, which lays out once
+  nodes are measured and when the graph's structure changes, but not when a node is moved by hand. Takes dagre or
+  ELK as `algorithm` too; `animate: true` moves nodes to their new places, and `animateNodes` does it for any change
+  of positions (stopping under `prefers-reduced-motion`). 2.4 kB gzipped added to an app. [Automatic layout](docs/layout.md).
+- **Printing, in `flowinger/export`**: `printCanvas(container, options)` prints the whole diagram, wherever the
+  view is, fitted to A4, A3, Letter, Legal or a size of your own, turned to its shape, or spread over
+  `pages: [columns, rows]` as a poster. It prints a copy from a hidden frame, so the canvas is not disturbed.
+  `printDocument` and `printLayout` give you the copy and the arithmetic, for a preview. The export and print now
+  leave out anything with the class `flowinger-no-export`; the dev tools' cards and the eraser's outlines have it.
+  [Printing](docs/pro.md#printing).
+- **A workflow-builder example** ([`examples/workflow`](examples/workflow)) to start an automation or AI-agent editor
+  from: a palette, steps with run status, an inspector, a pretend run with data on the edges and a branch, tidy up,
+  undo, search, save. The free counterpart of React Flow Pro's workflow-editor template.
+
+### Fixed
+
+- **`exportCanvasToSvg` escapes what it is given.** `backgroundColor` and the theme's variables were written into the
+  SVG as they were, so a value from someone you do not trust could add markup, a script included, to an SVG then put
+  in a page or opened as a file. PNG export was not affected. `printCanvas`, new here, is held to the same.
+- **`takeSnapshot` passed straight in as a handler threw.** `onFocus={takeSnapshot}`, or `onNodeDragStart={takeSnapshot}`
+  as React Flow Pro's own examples write it, handed it an event, which it took for the state to save and failed to
+  copy. It now saves only a `{ nodes, edges }` it is given, and the graph as it stands for anything else. Found
+  building the workflow example.
+- Selecting the default node made React warn, in development, that `border` and `borderColor` met across renders.
+
 ## [2.3.2] - 2026-12-29
 
 **`useKeyPress` no longer sticks on a modifier that was let go.** Nothing breaks.
@@ -923,7 +1034,11 @@ First release.
   features, about 23 kB with all of them.
 - Server rendering and hydration on React 18 and 19.
 
-[2.3.0]: https://github.com/Naveen-Boddepalli/flowinger/compare/v2.2.0...HEAD
+[3.0.0-rc.2]: https://github.com/Naveen-Boddepalli/flowinger/compare/v3.0.0-rc.1...v3.0.0-rc.2
+[3.0.0-rc.1]: https://github.com/Naveen-Boddepalli/flowinger/compare/v2.3.2...v3.0.0-rc.1
+[2.3.2]: https://github.com/Naveen-Boddepalli/flowinger/compare/v2.3.1...v2.3.2
+[2.3.1]: https://github.com/Naveen-Boddepalli/flowinger/compare/v2.3.0...v2.3.1
+[2.3.0]: https://github.com/Naveen-Boddepalli/flowinger/compare/v2.2.0...v2.3.0
 [2.2.0]: https://github.com/Naveen-Boddepalli/flowinger/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/Naveen-Boddepalli/flowinger/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/Naveen-Boddepalli/flowinger/compare/v1.2.1...v2.0.0

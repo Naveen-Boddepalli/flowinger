@@ -6,12 +6,12 @@ export interface View {
   zoom: number;
 }
 
-/** The viewport element's `translate(Xpx, Ypx) scale(Z)`, as numbers. */
+/** The viewport element's `translate(Xpx, Ypx) scale(Z)`, as numbers. Firefox and WebKit leave out a Y of 0. */
 export async function view(page: Page): Promise<View> {
   const style = await page.locator('.react-flow__viewport').evaluate((el) => (el as HTMLElement).style.transform);
-  const match = /translate\(([-\d.e]+)px,\s*([-\d.e]+)px\)\s*scale\(([-\d.e]+)\)/.exec(style);
+  const match = /translate\(([-\d.e]+)px(?:,\s*([-\d.e]+)px)?\)\s*scale\(([-\d.e]+)\)/.exec(style);
   if (!match) throw new Error(`unexpected viewport transform: ${style}`);
-  return { x: Number(match[1]), y: Number(match[2]), zoom: Number(match[3]) };
+  return { x: Number(match[1]), y: Number(match[2] ?? 0), zoom: Number(match[3]) };
 }
 
 export async function centre(locator: Locator): Promise<{ x: number; y: number }> {
@@ -37,6 +37,9 @@ export async function open(page: Page, query = ''): Promise<void> {
   await expect(node(page, '1')).toBeVisible();
   await expect.poll(async () => (await view(page)).zoom).not.toBe(1);
 }
+
+/** A page of e2e/app — `ui.html`, `vanilla.html` — which the second server in playwright.config.ts serves. */
+export const appUrl = (path: string): string => `http://localhost:${String(Number(process.env.E2E_PORT ?? 4179) + 1)}/${path}`;
 
 /** Presses at one place, moves along the way in `steps`, and lets go — returns with the pointer up. */
 export async function drag(

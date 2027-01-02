@@ -1,3 +1,4 @@
+/** @ts-ignore An app on `flowinger/vanilla` has no `@types/react`: these are `any` there, and no error. */
 import type { DOMAttributes, HTMLAttributes, SVGAttributes } from 'react';
 
 // What a component lets a caller add to its own element: `id`, `title`, `role`, `aria-*`, `tabIndex`, and

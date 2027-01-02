@@ -115,6 +115,37 @@ example does). The [export example](../examples/export) puts every option side b
 background, a social-card size, `filter` — and copies a PNG to the clipboard
 (`navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })])`).
 
+### Printing
+
+```ts
+import { printCanvas } from 'flowinger/export';
+
+await printCanvas(wrapperEl, { paper: 'A4', title: 'Order pipeline' });
+await printCanvas(wrapperEl, { paper: 'A3', pages: [2, 2] }); // a poster on four sheets
+```
+
+Prints the **whole diagram**, wherever the view is, fitted to the paper in proportion and centred. The paper turns to
+the diagram's shape unless `orientation` says `'portrait'` or `'landscape'`. `pages: [columns, rows]` spreads it
+over several sheets, each its own part of one larger diagram, to tape together. It opens the browser's print dialog
+(which can also save a PDF) on a copy in a hidden frame, so the canvas is not disturbed, and resolves when the
+dialog closes.
+
+| Option | |
+|---|---|
+| `paper` | `'A4'` (default), `'A3'`, `'Letter'`, `'Legal'`, or `{ width, height }` in millimetres |
+| `orientation` | `'auto'` (default), `'portrait'` or `'landscape'` |
+| `margin` | Millimetres a side. Default 10 |
+| `pages` | `[columns, rows]`. Default `[1, 1]` |
+| `title` | What the dialog and a saved PDF are called. Default the page's title |
+| `padding`, `backgroundColor`, `filter`, `includeStyles` | As for the export |
+
+As with the export, the page's own DOM is copied: its style sheets come with it, and the theme set on an ancestor.
+`printDocument(container, options)` gives you that copy as an HTML document, for a preview of your own.
+`printLayout(bounds, options)` gives you the arithmetic (the paper, the scale, what each page shows).
+
+Panels and controls are never exported or printed, nor is anything with the class `flowinger-no-export`. The dev
+tools' cards and the eraser's outlines have it; give it to an overlay of your own to keep it on screen only.
+
 ## Smart edges — `flowinger/smart-edges`
 
 ```tsx

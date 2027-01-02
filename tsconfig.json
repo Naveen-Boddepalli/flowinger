@@ -17,5 +17,5 @@
     "noFallthroughCasesInSwitch": true,
     "types": ["node"]
   },
-  "include": ["src", "demo", "e2e", "bench", "playwright.config.ts"]
+  "include": ["src", "demo", "e2e", "bench", "playwright.config.ts", "vite.e2e.config.ts"]
 }

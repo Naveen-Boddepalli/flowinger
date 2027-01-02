@@ -3,19 +3,13 @@ import { createPortal } from 'react-dom';
 import { useFlowingerStore } from '../context.ts';
 import { EdgeLabelHost } from '../EdgeLabelRenderer.tsx';
 import type { EdgeAdornmentProps, Feature } from '../features.ts';
-import type { Edge, HandleType } from '../types.ts';
+import type { HandleType } from '../types.ts';
 import { connectFeature } from './connect.tsx';
+import { installReconnect, type ReconnectApi } from './reconnect.engine.ts';
+
+export type { ReconnectApi } from './reconnect.engine.ts';
 
 const RADIUS = 8;
-
-export interface ReconnectApi {
-  /**
-   * Begins dragging one end of an edge to another handle: the *other* end stays
-   * where it is, and the drag is a connection from it — so it snaps, is vetoed and
-   * cancelled just like one — which on release is reported as a reconnection.
-   */
-  startReconnect: (edge: Edge, end: HandleType, at: PointerEvent) => void;
-}
 
 /**
  * The two handles on a selected edge's ends. Drawn in the layer above the nodes
@@ -80,15 +74,6 @@ function ReconnectAdornment({ edge, selected, selectable, reconnectable, source,
 export const reconnectFeature: Feature<ReconnectApi> = {
   name: 'reconnect',
   needs: [connectFeature],
-  install(ctx) {
-    const { beginConnection } = ctx.api(connectFeature);
-    const startReconnect: ReconnectApi['startReconnect'] = (edge, end, at) => {
-      const fixed: HandleType = end === 'source' ? 'target' : 'source';
-      const nodeId = end === 'source' ? edge.target : edge.source;
-      const record = ctx.findHandle(nodeId, end === 'source' ? edge.targetHandle : edge.sourceHandle, fixed);
-      if (record) beginConnection(nodeId, record, at, { edge, end });
-    };
-    return { startReconnect };
-  },
+  install: installReconnect,
   EdgeAdornment: ReconnectAdornment,
 };

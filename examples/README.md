@@ -1,7 +1,7 @@
 # Examples
 
-Nine small apps, each a complete React + TypeScript project you can copy out of this repository and run:
-`pnpm install && pnpm dev` (or `npm install && npm run dev`). Eight are Vite apps; one is Next.js.
+Ten small apps, each a complete React + TypeScript project you can copy out of this repository and run:
+`pnpm install && pnpm dev` (or `npm install && npm run dev`). Nine are Vite apps; one is Next.js.
 
 | | What it shows |
 |---|---|
@@ -13,6 +13,7 @@ Nine small apps, each a complete React + TypeScript project you can copy out of 
 | [`save-load`](save-load) | **Saving and loading a graph as JSON.** `toObject()` is the graph as it stands — dragged positions, what was typed into a node, the view — so it is what gets saved: in the browser (it comes back after a reload), as a downloaded `.json` file, or as text you can edit and load. The part to read is [`src/flowFile.ts`](save-load/src/flowFile.ts): it checks a file somebody else wrote (ids, positions, edges that point at real nodes) and says what is wrong instead of handing the canvas something it cannot draw. |
 | [`stepper`](stepper) | **A workflow, simulated a tick at a time**: Run, Step, Pause and Reset over an order process with a decision in it. Each step is waiting, running, done, failed or skipped; an edge is drawn by what it carries (taken, flowing now, or never — the branch a decision did not choose). The order's amount picks the branch, and a declined card fails the run and skips what follows. The rules are [`src/simulate.ts`](stepper/src/simulate.ts), a pure function from one state to the next, apart from the canvas — which only draws each state, so it is a `FlowingerCore` with no editing features. |
 | [`swimlanes`](swimlanes) | **A process in swimlanes**: each lane a parent node, each step a child of its lane (`parentId`), so a step's position is relative to its lane and it moves with it. Drag a step into another lane and it *changes* lanes: on `onNodeDragStop` the lane under its centre becomes its parent and its position is re-based on that lane, so it stays where it was dropped; dropped outside every lane it goes back into the nearest. The lane it would land in lights up during the drag. |
+| [`workflow`](workflow) | **A workflow builder to start from** — an automation or AI-agent editor. Drag steps in from a palette (or click one), connect them, edit the selected step in an inspector, then **Run** it and watch each step's status (running, done, failed) and what flows along each edge; a condition takes one branch and skips the other. Tidy up (automatic layout), undo and redo, search, a zoom slider, save and restore. Built from [`flowinger/ui`](../docs/ui.md), [`flowinger/layout`](../docs/layout.md) and `flowinger/history`; the pretend run is [one file](workflow/src/run.ts) to swap for real work. Needs 3.0 |
 | [`tree`](tree) | An **org chart with collapsible branches**, on `FlowingerCore` and `flowinger/tree`. Each node has a button that folds everything under it; the tree closes up around what is hidden. The parts to read: [`useCollapsibleTree`](tree/src/App.tsx) called once and handed to the nodes by context, and [`layoutShown`](tree/src/layout.ts), which runs the layout again over only what is shown. |
 
 <table>
@@ -43,6 +44,7 @@ Open one without installing anything, once the repository is public:
 [`stepper`](https://stackblitz.com/github/Naveen-Boddepalli/flowinger/tree/main/examples/stepper) ·
 [`swimlanes`](https://stackblitz.com/github/Naveen-Boddepalli/flowinger/tree/main/examples/swimlanes) ·
 [`tree`](https://stackblitz.com/github/Naveen-Boddepalli/flowinger/tree/main/examples/tree) ·
+[`workflow`](https://stackblitz.com/github/Naveen-Boddepalli/flowinger/tree/main/examples/workflow) ·
 [`nextjs`](https://stackblitz.com/github/Naveen-Boddepalli/flowinger/tree/main/examples/nextjs).
 
 ## Notes

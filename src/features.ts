@@ -1,3 +1,4 @@
+/** @ts-ignore An app on `flowinger/vanilla` has no `@types/react`: these are `any` there, and no error. */
 import type {
   ComponentType,
   CSSProperties,

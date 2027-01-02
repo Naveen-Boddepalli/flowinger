@@ -296,7 +296,7 @@ function Editor() {
         >
           <Background />
           <Controls position="bottom-left" />
-          {minimap && <MiniMap position="bottom-right" />}
+          {minimap && <MiniMap />}
         </FlowingerCanvas>
       </div>
 

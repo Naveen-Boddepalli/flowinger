@@ -1,0 +1,49 @@
+name: Mutation testing
+
+# Once a week this breaks the code on purpose — one small change at a time, about a thousand of them — and runs the
+# tests against each: a change that no test notices is a gap in the tests, not a bug. It covers the modules that only
+# compute (stryker.config.json lists them), where a wrong sign is easy to write and easy to miss. The report is kept
+# with the run. It fails below the score in stryker.config.json (`thresholds.break`).
+#
+# Stryker is installed here, at a version of its own, and is not in package.json: it brings 167 packages that nothing
+# else in the project needs.
+on:
+  schedule:
+    - cron: '43 5 * * 3'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mutation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        # Side by side: one job for all of them took over a quarter of an hour on ten cores.
+        include:
+          - part: geometry
+            files: src/geometry.ts,src/handlePoint.ts,src/pointer.ts
+          - part: lists
+            files: src/changes.ts,src/keys.ts
+          - part: paths
+            files: src/paths.ts
+          - part: layout
+            files: src/layout/common.ts,src/layout/layered.ts,src/layout/tree.ts
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm add --save-dev @stryker-mutator/core@10.3.0 @stryker-mutator/vitest-runner@10.3.0
+      - run: pnpm exec stryker run --mutate ${{ matrix.files }}
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: mutation-${{ matrix.part }}
+          path: reports/mutation
+          if-no-files-found: ignore

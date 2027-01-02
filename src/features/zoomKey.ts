@@ -1,5 +1,6 @@
 import type { Feature } from '../features.ts';
-import { isKeyHeld, useKeyTracking } from '../keys.ts';
+import { isKeyHeld } from '../keys.ts';
+import { useKeyTracking } from '../useKeyTracking.ts';
 
 /**
  * `zoomActivationKeyCode`: holding the key makes the wheel zoom. A modifier is read from the event itself;

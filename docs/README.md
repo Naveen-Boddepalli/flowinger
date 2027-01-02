@@ -28,11 +28,15 @@ These pages describe the current `main`. What is newer than the latest release o
 | [API reference](api.md) | Canvas props, nodes and edges, handles, sub-flows, the instance, controlled flows |
 | [Components and hooks](components.md) | `Handle`, `Background`, `Controls`, `MiniMap`, `NodeToolbar`, `NodeResizer`, `useReactFlow`… |
 | [Features](features.md) | The small core and its opt-in features: what each adds, what needs it, writing your own |
-| [The "pro" modules](pro.md) | Undo/redo, copy and paste, snap guides, export, smart edges, flowchart shapes, a collapsible tree — free, separate entry points |
+| [The "pro" modules](pro.md) | Undo/redo, copy and paste, snap guides, export and printing, smart edges, flowchart shapes, a collapsible tree — free, separate entry points |
+| [Automatic layout](layout.md) | `layeredLayout`, `treeLayout` and `useAutoLayout`: positions for a DAG or a tree, with no dependency |
+| [The UI kit](ui.md) | Ready-made nodes, edges and panels: `BaseNode`, `LabeledHandle`, `NodeStatusIndicator`, `DatabaseSchemaNode`, `ButtonEdge`, `DataEdge`, `ZoomSlider`, `NodeSearch`, `NodePalette`, `LassoSelection`, `FreehandDraw`, `Eraser`, `ContextMenu`, `Rulers`… — no stylesheet, a separate entry point |
+| [Dev tools](devtools.md) | `DevTools`: the viewport, a card per node, and a log of every change, while you build |
+| [Without React](vanilla.md) | `createFlow` and `<flowinger-canvas>`: the canvas for plain JavaScript, Vue, Svelte, Angular or any page (experimental) |
 | [Theming](theming.md) | The `--flowinger-*` CSS variables |
 | [Server rendering](server-rendering.md) | What renders on the server and what waits for the client |
-| [What 2.0 promises](stability.md) | What semantic versioning covers, and what it does not; how long 1.x is fixed |
-| [Upgrading](upgrading.md) | To 2.0 (React Flow 13: margins, changesets, ES modules) and to 1.0, and how to be ready on 1.1 and 0.9 |
+| [What 3.0 promises](stability.md) | What semantic versioning covers, and what it does not; how long 2.x and 1.x get fixes |
+| [Upgrading](upgrading.md) | To 3.0 (`MiniMap`'s defaults), to 2.0 (React Flow 13: margins, changesets, ES modules) and to 1.0, and how to be ready on 1.1 and 0.9 |
 
 ## Coming from React Flow
 

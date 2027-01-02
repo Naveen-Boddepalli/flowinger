@@ -5,7 +5,10 @@ dist
 .claude/
 demo-dist
 bench-dist
+e2e-dist
 test-results
+.stryker-tmp
+reports
 playwright-report
 site/dist
 site/.astro

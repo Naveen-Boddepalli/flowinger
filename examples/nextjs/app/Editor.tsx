@@ -68,7 +68,7 @@ function Canvas({ initialNodes, initialEdges, viewport }: Props) {
           <button onClick={reset}>Reset</button>
         </div>
       </Panel>
-      <MiniMap position="bottom-left" />
+      <MiniMap position="bottom-left" pannable />
     </FlowingerCanvas>
   );
 }

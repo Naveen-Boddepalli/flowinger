@@ -79,7 +79,8 @@ it.** A library nobody can find the answer to a question about is not helped by 
 - **More in the browser suite.** `e2e/` covers load, anchors, wheel, pan, drag, a flick, connecting by
   dragging and by clicking, reconnecting, deleting, export, `nodeOrigin`, the selection rectangle and a box
   held at the pane's edge, stacking by what is on top, `colorMode: 'system'`, the lock, `'smooth'` moves, and
-  `nodrag` / `nopan` / `nowheel` from a real press — in Chromium, Firefox and WebKit, locally and in CI (Firefox
+  `nodrag` / `nopan` / `nowheel` from a real press, and 3.0's new entry points (`ui`, `layout`, `devtools`, `vanilla`),
+  on pages of their own — in Chromium, Firefox and WebKit, locally and in CI (Firefox
   and WebKit are done: they found no bug in the library, and two tests that assumed a browser draws often). Still
   by hand: touch is automated in Chromium (taps, drags, pinches) and was checked on a real phone, and VoiceOver on
   macOS was checked for 1.0.1; NVDA on Windows has not been tried.
@@ -99,7 +100,7 @@ compiles and does nothing apart; there are none), and it keeps every name of 12'
    every row: at 10,000 nodes a mount is 53 ms against 511, a pan 2.6 ms a frame against 4.7, a zoom 1.6 against 4.8;
    at 50,000, 104 ms against 2.6 s and a drag 5.1 ms a move against 27. A pass that runs when the view leaves the
    region asked every node and edge (24 ms at 100,000 nodes); it now asks a grid of cells (0.19 ms).
-3. **Size.** The core is 18.54 kB against a 19 budget and the whole canvas 34.96 against 35.5, measured as an app
+3. **Size.** The core is 18.54 kB against a 19 budget and the whole canvas 35.51 against 36, measured as an app
    ships them. Up to 2.2.0 the figures kept the whitespace Vite's library mode leaves in (21.45 and 40.65); nothing in
    the library shrank when they were corrected. The budgets were raised in the open for the drag and the culling
    grid, so the next feature that touches either finds the bytes or raises the budget again. What could still come out of the
@@ -115,8 +116,6 @@ compiles and does nothing apart; there are none), and it keeps every name of 12'
   `2.x` has users on more than one.
 - **A screen reader on Windows.** VoiceOver on macOS has been checked, connecting from the keyboard included
   ([accessibility](docs/accessibility.md)); NVDA and JAWS have not been tried.
-- **Mutation testing in CI.** Every guard in the project has been broken by hand and watched to fail; that
-  is a job for a tool.
 
 ## Architecture Boundaries (Keeping Core Lean)
 

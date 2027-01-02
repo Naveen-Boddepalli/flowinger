@@ -44,10 +44,19 @@ export default defineConfig({
     },
     { name: 'webkit', use: { ...devices['Desktop Safari'] } },
   ],
-  webServer: {
-    command: `pnpm demo:build && pnpm exec vite preview --config vite.demo.config.ts --port ${String(port)} --strictPort`,
-    url: `http://localhost:${String(port)}/flowinger/`,
-    reuseExistingServer: false,
-    timeout: 120_000,
-  },
+  webServer: [
+    {
+      command: `pnpm demo:build && pnpm exec vite preview --config vite.demo.config.ts --port ${String(port)} --strictPort`,
+      url: `http://localhost:${String(port)}/flowinger/`,
+      reuseExistingServer: false,
+      timeout: 120_000,
+    },
+    // e2e/app: the entry points the demo does not use. Its own pages, on the next port (`appUrl` in e2e/helpers.ts).
+    {
+      command: `pnpm exec vite build --config vite.e2e.config.ts && pnpm exec vite preview --config vite.e2e.config.ts --port ${String(port + 1)} --strictPort`,
+      url: `http://localhost:${String(port + 1)}/ui.html`,
+      reuseExistingServer: false,
+      timeout: 120_000,
+    },
+  ],
 });

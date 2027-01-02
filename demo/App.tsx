@@ -436,6 +436,7 @@ export function App() {
           </Canvas>
           <MiniMap
             position="bottom-left"
+            pannable
             width={160}
             height={110}
             nodeColor={(n) => ((n.data as PlanData).highlighted ? '#10b981' : '#64748b')}
