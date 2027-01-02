@@ -250,29 +250,31 @@ export function getStraightPath({
 }
 
 /**
- * The path through `points` with each corner rounded by `radius` — or less where
- * a side is too short to give it that much. A radius of 0 leaves square corners.
+ * The path through `points`, whose sides are level or upright, with each right angle rounded by `radius` — or less
+ * where a side is too short to give it that much. A radius of 0 leaves square corners; a turn straight back is square.
  */
 function roundedPolyline(points: readonly (readonly [number, number])[], radius: number): string {
-  const at = (x: number, y: number) => `${x.toFixed(2)} ${y.toFixed(2)}`;
+  type Point = (typeof points)[number];
+  // Two sides in a row are on one line when where they start and end share an x or a y.
+  const inLine = (a: Point, c: Point) => a[0] === c[0] || a[1] === c[1];
+  const half = (a: Point, b: Point) => (Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1])) / 2;
+  // Without what is passed on the way, and repeats, first: a side is then as long as it is drawn. What is passed is
+  // no farther than where it leads; where the path turns back is.
+  const turns: Point[] = [];
+  for (const point of points) {
+    const [a, b] = turns.slice(-2);
+    if (a && b && inLine(a, point) && half(a, b) <= half(a, point) && half(b, point) <= half(a, point)) turns.pop();
+    turns.push(point);
+  }
   let d = '';
-  let prev: readonly [number, number] | undefined;
-  points.forEach((point, i) => {
+  turns.forEach((point, i) => {
     const [x, y] = point;
-    const next = points[i + 1];
-    if (!prev || !next) d += `${prev ? ' L' : 'M'} ${at(x, y)}`;
-    else {
-      const [inX, inY, outX, outY] = [x - prev[0], y - prev[1], next[0] - x, next[1] - y];
-      if (inX * outY === inY * outX) return; // on the line between its neighbours: no corner
-      const before = Math.hypot(inX, inY);
-      const after = Math.hypot(outX, outY);
-      const r = Math.min(radius, before / 2, after / 2);
-      d +=
-        r > 0
-          ? ` L ${at(x - (inX / before) * r, y - (inY / before) * r)} Q ${at(x, y)} ${at(x + (outX / after) * r, y + (outY / after) * r)}`
-          : ` L ${at(x, y)}`;
-    }
-    prev = point;
+    const prev = turns[i - 1];
+    const next = turns[i + 1];
+    const r = prev && next && !inLine(prev, next) ? Math.min(radius, half(prev, point), half(point, next)) : 0;
+    // `r` from here towards `p`, and here itself for `point`.
+    const towards = (p: Point) => `${(x + Math.sign(p[0] - x) * r).toFixed(2)} ${(y + Math.sign(p[1] - y) * r).toFixed(2)}`;
+    d += `${prev ? ' L' : 'M'} ${prev && next && r > 0 ? `${towards(prev)} Q ${towards(point)} ${towards(next)}` : towards(point)}`;
   });
   return d;
 }

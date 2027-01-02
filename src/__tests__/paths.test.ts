@@ -3,13 +3,16 @@ import { getSmoothStepPath as reactFlowStepPath } from '@xyflow/react';
 import { getBezierPath, getSmoothStepPath, getStraightPath } from '../paths.ts';
 import { Position } from '../types.ts';
 
-/** The points a path turns at: those on the line between their neighbours left out, as they draw nothing. */
+/** The points a path turns at, a turn straight back included: those passed on the way to the next one are left out. */
 function corners(path: string): number[][] {
-  const out: number[][] = [];
+  const out: [number, number][] = [];
   for (const [, x, y] of path.matchAll(/(-?[\d.]+)[ ,]+(-?[\d.]+)/g)) {
-    const point = [Number(x), Number(y)];
+    const point: [number, number] = [Number(x), Number(y)];
     const [before, last] = out.slice(-2);
-    if (before && last && ((before[0] === last[0] && last[0] === point[0]) || (before[1] === last[1] && last[1] === point[1]))) out.pop();
+    if (before && last) {
+      const [inX, inY, outX, outY] = [last[0] - before[0], last[1] - before[1], point[0] - last[0], point[1] - last[1]];
+      if (inX * outY === inY * outX && inX * outX + inY * outY >= 0) out.pop();
+    }
     out.push(point);
   }
   return out;
@@ -138,6 +141,27 @@ describe('paths', () => {
       expect(getSmoothStepPath({ ...horizontal, targetX: 10, borderRadius: 0 })[0]).toBe(
         'M 0.00 50.00 L 5.00 50.00 L 5.00 150.00 L 10.00 150.00',
       );
+    });
+
+    it('turns back into the side the target faces when the handles are on one line', () => {
+      // The arrow's direction is that of the last stretch: out of the right, round, and into the left going right.
+      const line = { sourceX: 0, sourceY: 0, sourcePosition: Position.Right, targetX: -200, targetY: 0 };
+      expect(getSmoothStepPath({ ...line, targetPosition: Position.Left })[0]).toBe(
+        'M 0.00 0.00 L 20.00 0.00 L -220.00 0.00 L -200.00 0.00',
+      );
+      expect(getSmoothStepPath({ ...line, targetX: 200, targetPosition: Position.Right })[0]).toBe(
+        'M 0.00 0.00 L 220.00 0.00 L 200.00 0.00',
+      );
+    });
+
+    it('rounds a corner by the whole of the side after it', () => {
+      // 30 across, then 28 down: the side down is one stretch, not the 8 before the target's 20 of clearance.
+      const ends = { sourceX: 0, sourceY: 0, sourcePosition: Position.Right, targetX: 30, targetY: 28, targetPosition: Position.Top };
+      expect(getSmoothStepPath({ ...ends, borderRadius: 60 })[0]).toBe('M 0.00 0.00 L 16.00 0.00 Q 30.00 0.00 30.00 14.00 L 30.00 28.00');
+      for (const borderRadius of [5, 16, 60]) {
+        const theirs = reactFlowStepPath({ ...ends, borderRadius } as Parameters<typeof reactFlowStepPath>[0])[0];
+        expect(corners(getSmoothStepPath({ ...ends, borderRadius })[0])).toEqual(corners(theirs));
+      }
     });
 
     it("takes React Flow's route, and puts the label where it does, for every pair of sides", () => {

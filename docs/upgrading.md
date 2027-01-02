@@ -9,7 +9,7 @@ docs are on the site under [`/v1/`](https://naveen-boddepalli.github.io/flowinge
 *3.0 is a release candidate: `npm install flowinger@next` to try it. `npm install flowinger` still gives you 2.x.*
 
 3.0 changes two things an app on 2.x may notice, `MiniMap`'s defaults and the route of some `step` and `smoothstep`
-edges, and adds four entry points. The core is the same size, and the whole canvas 0.2 kB larger. 2.x gets fixes for security problems, crashes and regressions for three months after
+edges, and adds four entry points. The core is the same size, and the whole canvas 0.3 kB larger. 2.x gets fixes for security problems, crashes and regressions for three months after
 `3.0.0` ([which versions get fixes](stability.md)).
 
 ### In short

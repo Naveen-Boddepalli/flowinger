@@ -22,9 +22,14 @@ The design notes behind each release — what was measured, what was tried and d
   leave and enter straight out of both handles, on React Flow's routes, and the label sits on the longest stretch.
   Edges between handles that face each other, the usual case, are drawn as before. `getSmoothStepPath`, `SmoothStepEdge`,
   `StepEdge`, the connection line and `flowinger/vanilla` all follow.
+- **The whole canvas's size budget is 36 kB** (it was 35.5). It reads 35.51, 0.25 more than in rc.1, for the routes above.
 
 ### Fixed
 
+- **A `step` or `smoothstep` arrow points into the side the target faces when the two handles are on one line.** An edge
+  to a node straight behind its source was one line back to it, so its arrow came in from the wrong side.
+- **A `smoothstep` corner is rounded by the whole of the sides it joins.** Near a handle it could be rounded less than
+  `borderRadius` asks, by up to a few pixels.
 - **`useAutoLayout` fits the view to the new positions.** In a controlled flow the first fit could come before React had
   rendered the layout, and so was to where the nodes had been, leaving some out of view.
 - **`flowinger/vanilla` type-checks without React.** With `skipLibCheck` off, an app with no `@types/react` got errors

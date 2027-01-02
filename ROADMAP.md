@@ -100,7 +100,7 @@ compiles and does nothing apart; there are none), and it keeps every name of 12'
    every row: at 10,000 nodes a mount is 53 ms against 511, a pan 2.6 ms a frame against 4.7, a zoom 1.6 against 4.8;
    at 50,000, 104 ms against 2.6 s and a drag 5.1 ms a move against 27. A pass that runs when the view leaves the
    region asked every node and edge (24 ms at 100,000 nodes); it now asks a grid of cells (0.19 ms).
-3. **Size.** The core is 18.54 kB against a 19 budget and the whole canvas 35.26 against 35.5, measured as an app
+3. **Size.** The core is 18.54 kB against a 19 budget and the whole canvas 35.51 against 36, measured as an app
    ships them. Up to 2.2.0 the figures kept the whitespace Vite's library mode leaves in (21.45 and 40.65); nothing in
    the library shrank when they were corrected. The budgets were raised in the open for the drag and the culling
    grid, so the next feature that touches either finds the bytes or raises the budget again. What could still come out of the
